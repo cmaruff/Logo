@@ -824,34 +824,48 @@ function rCheckout(){
 async function startCheckout(){
   const approved=ALL_FMTS.filter(f=>APPROVALS[f.id]==="approved");
   if(!approved.length){alert("Please approve at least one format.");return;}
-  // Save state to sessionStorage before redirect
-  sessionStorage.setItem("lc_logo",JSON.stringify(LOGO));
-  sessionStorage.setItem("lc_approvals",JSON.stringify(APPROVALS));
   try{
     const res=await fetch("/api/create-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userEmail:USER?.email,approvedCount:approved.length,approvedFormats:approved.map(f=>f.id),logoSlug:LOGO.slug})});
     const data=await res.json();
-    if(data.url){window.location.href=data.url;}
-    else{alert("Checkout error: "+JSON.stringify(data));}
+    if(!data.url){alert("Checkout error: "+JSON.stringify(data));return;}
+    // Save state keyed by the Stripe session so it survives a tab close.
+    try{localStorage.setItem("lc_order_"+data.id,JSON.stringify({logo:LOGO,approvals:APPROVALS,ts:Date.now()}));}catch(e){}
+    sessionStorage.setItem("lc_logo",JSON.stringify(LOGO));
+    sessionStorage.setItem("lc_approvals",JSON.stringify(APPROVALS));
+    window.location.href=data.url;
   }catch(e){alert("Could not start checkout: "+e.message);}
 }
 
 async function verifyPayment(sessionId){
-  $("main").innerHTML=`<div class="card gen-screen"><div class="spinner"></div><div style="font-size:16px;font-weight:600">Verifying payment...</div></div>`;
+  $("main").innerHTML=`<div class="card gen-screen"><div class="spinner"></div><div style="font-size:16px;font-weight:600">Verifying payment...</div><div style="font-size:12px;color:var(--muted);margin-top:6px">Waiting for Stripe confirmation</div></div>`;
+  // Restore the logo + approvals — prefer the session-keyed copy (survives browser restarts).
   try{
-    // Restore logo state from sessionStorage
-    const savedLogo=sessionStorage.getItem("lc_logo");
-    const savedApprovals=sessionStorage.getItem("lc_approvals");
-    if(savedLogo){LOGO=JSON.parse(savedLogo);}
-    if(savedApprovals){APPROVALS=JSON.parse(savedApprovals);}
-    const res=await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId})});
-    const data=await res.json();
-    if(data.paid){
-      PAYMENT={sessionId,paid:true,invoiceUrl:data.invoiceUrl};
-      DL_STATE={};
-      showScreen("success");
-    } else {
-      $("main").innerHTML=`<div class="card"><div class="alert alert-err">Payment could not be verified. Please contact support.</div></div>`;
+    const keyed=localStorage.getItem("lc_order_"+sessionId);
+    if(keyed){const k=JSON.parse(keyed);if(k.logo)LOGO=k.logo;if(k.approvals)APPROVALS=k.approvals;}
+    else{
+      const savedLogo=sessionStorage.getItem("lc_logo");
+      const savedApprovals=sessionStorage.getItem("lc_approvals");
+      if(savedLogo)LOGO=JSON.parse(savedLogo);
+      if(savedApprovals)APPROVALS=JSON.parse(savedApprovals);
     }
+  }catch(e){}
+  // Poll — webhook may arrive a beat after the redirect.
+  const deadline=Date.now()+15000;
+  try{
+    let last=null;
+    while(Date.now()<deadline){
+      const res=await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId})});
+      last=await res.json();
+      if(last.paid){
+        PAYMENT={sessionId,paid:true,invoiceUrl:last.invoiceUrl};
+        if(last.email&&(!USER||!USER.email)){USER={email:last.email,created_at:new Date().toISOString()};try{localStorage.setItem(LS_KEY,JSON.stringify(USER));}catch(e){}onLogin(USER);}
+        DL_STATE={};
+        showScreen("success");
+        return;
+      }
+      await sl(1500);
+    }
+    $("main").innerHTML=`<div class="card"><div class="alert alert-err">Payment status: ${last?.status||"unknown"}. If you were charged, the invoice will still arrive by email — refresh in a moment or contact support.</div><button class="btn" style="margin-top:10px" onclick="verifyPayment('${sessionId}')">Retry verification</button></div>`;
   }catch(e){$("main").innerHTML=`<div class="card"><div class="alert alert-err">Error: ${e.message}</div></div>`;}
 }
 

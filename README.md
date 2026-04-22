@@ -40,35 +40,63 @@ Option B — Railway CLI:
 3. Run: railway init  (in this folder)
 4. Run: railway up
 
-### Step 2 — Add environment variables
+### Step 2 — Add environment variables (safely)
 
-In Railway dashboard → your project → Variables tab → Add these:
+In Railway dashboard → your project → **Variables** tab → Add these:
 
-  ANTHROPIC_API_KEY   = sk-ant-...     (from console.anthropic.com)
-  STRIPE_SECRET_KEY   = sk_test_...    (test key from stripe.com dashboard)
-  URL                 = https://your-app.railway.app  (your Railway URL, add after first deploy)
+| Variable | Where to get it | Notes |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | console.anthropic.com/settings/keys | `sk-ant-...` |
+| `STRIPE_SECRET_KEY` | dashboard.stripe.com/apikeys | `sk_test_...` for testing, `sk_live_...` for production |
+| `STRIPE_WEBHOOK_SECRET` | filled in during Step 4 | `whsec_...` |
+| `URL` | the Railway URL after first deploy | used for Stripe success/cancel redirects |
+
+Railway encrypts these at rest and injects them at runtime — they never
+appear in the bundled HTML/JS, so a visitor can't extract them from the
+browser. Locally you put the same values in `.env` (which is gitignored).
+The server reads them from `process.env` only; they are never logged
+or returned to the client.
 
 ### Step 3 — Get your URL
 
-After deploying, Railway gives you a URL like:
-  https://logo-creator-pro-production.up.railway.app
+After the first deploy, Railway gives you a URL like
+`https://logo-creator-pro-production.up.railway.app`. Copy it into the
+`URL` variable and redeploy.
 
-Copy it, add it as the URL environment variable, then redeploy.
+### Step 4 — Hook up the Stripe webhook
 
-### Step 4 — Test
+In Stripe Dashboard → **Developers → Webhooks → Add endpoint**:
 
-Open your Railway URL → go to AI Logo Creator → type "Rays Bakery" → Generate 10 concepts.
-It should work straight away.
+- **Endpoint URL**: `https://<your-railway-url>/api/stripe-webhook`
+- **Events to send**: `checkout.session.completed`, `invoice.finalized`, `invoice.paid`
+- Copy the **Signing secret** (`whsec_...`) → paste into `STRIPE_WEBHOOK_SECRET` in Railway → redeploy.
 
-For Stripe test payments use card: 4242 4242 4242 4242 (any future date, any CVC)
+The webhook confirms payments reliably even if the buyer closes the tab,
+and captures the hosted invoice URL the moment Stripe finalises it.
+
+Without the webhook the site still works — the success page will verify
+the session directly against Stripe's API instead — but the webhook makes
+things faster and more reliable.
+
+### Step 5 — Test
+
+1. Open your Railway URL.
+2. Enter an email.
+3. Generate a logo (use the 10-concept studio for the full experience).
+4. Approve a few formats → Pay $50 AUD → use Stripe test card `4242 4242 4242 4242` (any future date, any CVC).
+5. Downloads unlock on the success page; the invoice appears under "View invoices" once the webhook fires.
+
+`GET /api/health` returns `{anthropic, stripe, webhook}` booleans so you can
+confirm every key is wired up.
 
 ---
 
 ## Going live
 
-When ready for real payments:
-- Change STRIPE_SECRET_KEY from sk_test_... to sk_live_...
-- Add a custom domain in Railway → Settings → Domains
+- Swap `STRIPE_SECRET_KEY` from `sk_test_...` to `sk_live_...`.
+- Create a **new** webhook endpoint in live mode (test and live have
+  separate signing secrets). Update `STRIPE_WEBHOOK_SECRET` accordingly.
+- Add a custom domain in Railway → Settings → Domains, and update `URL`.
 
 ---
 

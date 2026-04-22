@@ -5,3 +5,7 @@ node_modules/
 npm-debug.log*
 .railway/
 .vercel/
+
+# Local order/payment cache — contains customer emails and session IDs
+data/
+
