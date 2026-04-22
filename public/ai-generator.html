@@ -119,9 +119,12 @@ textarea.fi{resize:vertical;min-height:78px}
 </head>
 <body>
 <div class="page">
-<div class="page-hdr">
-  <h1>AI Logo Creator</h1>
-  <p>10 unique concepts · annotate feedback · AI refines until perfect</p>
+<div class="page-hdr" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+  <div>
+    <h1>AI Logo Creator</h1>
+    <p>10 unique concepts · annotate feedback · AI refines until perfect</p>
+  </div>
+  <a href="/" class="btn" style="text-decoration:none">← Back to main app</a>
 </div>
 <div id="phaseBar"></div>
 <div id="root"></div>
@@ -380,6 +383,7 @@ function goAnnotate() {
    PROCEED TO MAIN APP
 ═══════════════════════════════════════════ */
 function proceed() {
+  if (!CURRENT_SVG) return;
   const slug = (BRIEF.name || "logo").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   if (typeof window.receiveAILogo === "function") {
     window.receiveAILogo(CURRENT_SVG, slug); return;
@@ -389,7 +393,7 @@ function proceed() {
   }
   sessionStorage.setItem("ai_logo_svg", CURRENT_SVG);
   sessionStorage.setItem("ai_logo_slug", slug);
-  alert("Logo saved! This will proceed to the format approval screen in the full app.");
+  window.location.href = "/";
 }
 
 /* ═══════════════════════════════════════════

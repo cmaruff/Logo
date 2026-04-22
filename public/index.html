@@ -4,7 +4,6 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Logo Creator Pro</title>
-<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 <style>
 :root{
   --bg:#f7f6f3;--surface:#fff;--border:#e4e2db;--border2:#ccc9c0;
@@ -336,11 +335,13 @@ const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&g
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ═══════════════════════════════════════════════
-   AUTH (Netlify Identity)
+   AUTH (simple email / localStorage)
 ═══════════════════════════════════════════════ */
-netlifyIdentity.on("init",user=>{USER=user;if(user)onLogin(user);else showScreen("auth");});
-netlifyIdentity.on("login",user=>{USER=user;netlifyIdentity.close();onLogin(user);});
-netlifyIdentity.on("logout",()=>{USER=null;showScreen("auth");});
+const LS_KEY="lc_user";
+function bootAuth(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){USER=JSON.parse(raw);}}catch(e){}
+  if(USER)onLogin(USER); else showScreen("auth");
+}
 
 function onLogin(user){
   const el=$("userEmail"),dot=$("userInitial"),chip=$("userChip"),lb=$("loginBtn");
@@ -348,6 +349,13 @@ function onLogin(user){
   if(dot)dot.textContent=(user.email[0]||"?").toUpperCase();
   if(chip)chip.style.display="flex";
   if(lb)lb.style.display="none";
+  // Pick up a logo built in ai-generator.html
+  const aiSvg=sessionStorage.getItem("ai_logo_svg");
+  const aiSlug=sessionStorage.getItem("ai_logo_slug");
+  if(aiSvg){
+    LOGO={isSvg:true,svgCode:aiSvg,imgSrc:null,slug:aiSlug||"logo"};
+    sessionStorage.removeItem("ai_logo_svg");sessionStorage.removeItem("ai_logo_slug");
+  }
   // Check if returning from Stripe
   const params=new URLSearchParams(location.search);
   if(params.get("success")==="true"&&params.get("session_id")){
@@ -356,16 +364,27 @@ function onLogin(user){
   } else if(params.get("cancelled")==="true"){
     history.replaceState({},"",location.pathname);
     showScreen("checkout");
+  } else if(aiSvg){
+    proceedToApprove();
   } else {
     showScreen("design");
   }
 }
 
-function showLogin(){netlifyIdentity.open("login");}
+function showLogin(){
+  const email=(prompt("Enter your email to continue:\n\n(used only for your invoice)")||"").trim();
+  if(!email||!email.includes("@"))return;
+  USER={email,created_at:new Date().toISOString()};
+  try{localStorage.setItem(LS_KEY,JSON.stringify(USER));}catch(e){}
+  onLogin(USER);
+}
 function handleUserClick(){
   if(USER){const m=confirm(`Signed in as ${USER.email}\n\nAccount Dashboard — view invoices and past orders?`);if(m)showScreen("account");}
 }
-function signOut(){netlifyIdentity.logout();}
+function signOut(){
+  try{localStorage.removeItem(LS_KEY);}catch(e){}
+  USER=null;showScreen("auth");
+}
 
 /* ═══════════════════════════════════════════════
    SCREEN ROUTER
@@ -467,6 +486,11 @@ function rAIDesign(){
     ${AI.err?`<div class="alert alert-err">${esc(AI.err)}</div>`:""}
     <button class="btn btn-primary btn-w" id="genBtn" ${!AI.name.trim()?"disabled":""}>Generate logo with AI →</button>
     <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">Usually 10–20 seconds</p>
+    <div class="divider"></div>
+    <a href="/ai-generator.html" class="btn btn-w" style="text-decoration:none">
+      ✦ Want more choice? Try the 10-concept studio →
+    </a>
+    <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:6px">Generates 10 styles at once · draw on any logo to refine</p>
   </div>
   <div class="card">
     <div class="slbl">Live preview</div>
@@ -914,23 +938,16 @@ async function generateLogo(){
   const smap={modern:"clean minimalist geometric",classic:"traditional elegant serif",bold:"strong impactful thick",tech:"futuristic sharp digital",playful:"friendly rounded fun"};
   const prompt=`Create a simple SVG logo:\nName: ${AI.name}${AI.tag?"\nTagline: "+AI.tag:""}\nIndustry: ${AI.ind||"general"}\nStyle: ${smap[AI.style]||"professional"}\nPrimary: ${AI.pc}\nSecondary: ${AI.sc}\n\nRULES: Output ONLY raw SVG. Start with <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">. End with </svg>. No markdown. No external fonts. Transparent background. Include name as text + simple icon. Under 600 tokens.`;
   const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),45000);
-  let res=null,lastErr="";
   try{
-    for(const model of MODELS){
-      try{AI.step="Generating SVG";render();
-        res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-api-key":window.ANTHROPIC_KEY||"","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:1000,messages:[{role:"user",content:prompt}]})});
-        if(res.ok)break;
-        const ej=await res.json().catch(()=>({}));lastErr=`${model}: ${res.status} ${ej?.error?.message||""}`;res=null;
-      }catch(e){if(e.name==="AbortError")throw e;lastErr=`${model}: ${e.message}`;}
-    }
+    AI.step="Generating SVG";render();
+    const res=await fetch("/api/generate-logo",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,maxTokens:1200})});
     clearTimeout(t);
-    if(!res)throw new Error("All models failed.\n"+lastErr);
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.error||`HTTP ${res.status}`);
     AI.step="Processing";render();
-    const data=await res.json();
-    const txt=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
-    const svg=extractSvg(txt);
+    const svg=extractSvg(data.text||"");
     if(svg){LOGO={isSvg:true,svgCode:svg,imgSrc:null,slug:AI.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")};AI.screen="form";render();}
-    else{AI.errD=txt.slice(0,200);throw new Error("No valid SVG found.");}
+    else throw new Error("No valid SVG found in response.");
   }catch(e){clearTimeout(t);AI.err=e.name==="AbortError"?"Request timed out.":e.message;AI.screen="form";}
   render();
 }
@@ -1088,8 +1105,8 @@ function bind(){
   const lb=$("loginBtn");if(lb){lb.style.display=USER?"none":"block";}
 }
 
-// Initial render
-render();
+// Initial render — gated on simple email sign-in
+bootAuth();
 </script>
 </body>
 </html>

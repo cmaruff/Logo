@@ -3,14 +3,24 @@
 ## What's in this folder
 
 ```
-logo-creator-railway/
-  server.js          ← Express server (handles API + serves HTML files)
-  package.json       ← Node dependencies (express + stripe)
-  public/
-    index.html       ← Main app (all screens, Stripe payment flow)
-    ai-generator.html← AI logo creator (10 concepts + annotation tool)
-  README.md          ← This file
+.
+├── server.js          ← Express server (API endpoints + static file serving)
+├── package.json       ← Node dependencies (express + stripe)
+├── .env.example       ← Copy to .env for local dev
+└── public/
+    ├── index.html         ← Main app (auth → design → approve → pay → download)
+    └── ai-generator.html  ← Advanced AI studio (10 concepts + annotation refinement)
 ```
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env   # fill in ANTHROPIC_API_KEY and STRIPE_SECRET_KEY
+npm start              # http://localhost:3000
+```
+
+`GET /api/health` returns a JSON status showing whether each API key is loaded.
 
 ---
 
