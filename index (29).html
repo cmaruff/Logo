@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Logo Creator Pro</title>
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<style>
+:root{
+  --bg:#f7f6f3;--surface:#fff;--border:#e4e2db;--border2:#ccc9c0;
+  --text:#1a1917;--muted:#6b6866;--blue:#2563eb;--blue-lt:#eff6ff;
+  --blue-dk:#1d4ed8;--green:#15803d;--green-lt:#f0fdf4;
+  --amber:#b45309;--amber-lt:#fefce8;--red:#dc2626;--red-lt:#fef2f2;
+  --r:10px;--rs:7px;--shadow:0 1px 4px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── Header ── */
+.site-header{background:var(--surface);border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.logo{font-size:18px;font-weight:800;letter-spacing:-.5px}.logo span{color:var(--blue)}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:5px 10px;border:1px solid var(--border);border-radius:20px;cursor:pointer;background:var(--bg)}
+.user-chip:hover{background:var(--border)}
+.user-dot{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ── Steps bar ── */
+.steps-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;gap:0;overflow-x:auto}
+.step-item{display:flex;align-items:center;gap:8px;padding:12px 16px;font-size:13px;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;cursor:default}
+.step-item.active{color:var(--blue);border-color:var(--blue);font-weight:500}
+.step-item.done{color:var(--green)}
+.step-num{width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:var(--border);color:var(--muted)}
+.step-item.active .step-num{background:var(--blue);color:#fff}
+.step-item.done .step-num{background:var(--green);color:#fff}
+
+/* ── Layout ── */
+.wrap{max-width:960px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.card-sub{font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start}
+
+/* ── Forms ── */
+.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fi{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);transition:border-color .15s}
+.fi:focus{outline:none;border-color:var(--blue)}
+.f14{margin-bottom:14px}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 18px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;cursor:pointer;transition:all .15s;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-primary:hover{background:var(--blue-dk);border-color:var(--blue-dk)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-green{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-green:hover{background:#166534}
+.btn-dark{background:#111;color:#fff;border-color:#111}
+.btn-dark:hover{background:#222}
+.btn-lg{padding:14px 28px;font-size:16px;border-radius:var(--r)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-w{width:100%;justify-content:center}
+.btn-ghost{border:none;background:none;color:var(--muted);font-size:13px}
+.btn-ghost:hover{color:var(--text)}
+
+/* ── Tabs ── */
+.tabs{display:flex;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem;background:var(--bg)}
+.tab{flex:1;padding:11px 8px;font-size:14px;font-weight:500;cursor:pointer;background:transparent;border:none;color:var(--muted);font-family:inherit;text-align:center;transition:all .15s}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* ── Design tools ── */
+.slbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.style-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:16px}
+.sbtn{padding:8px 4px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--surface);color:var(--muted);font-size:12px;font-family:inherit;text-align:center;transition:all .15s}
+.sbtn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk);font-weight:600}
+.cpick{width:38px;height:38px;border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;padding:2px;background:var(--surface)}
+.crow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.clbl{font-size:13px;color:var(--muted)}
+.ig5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ibtn{aspect-ratio:1;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--surface);display:flex;align-items:center;justify-content:center;padding:5px;transition:all .15s}
+.ibtn:hover{background:var(--bg)}
+.ibtn.on{border-color:var(--blue);background:var(--blue-lt)}
+.lg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.lbtn{padding:8px 4px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--surface);color:var(--muted);font-size:11px;text-align:center;font-family:inherit;transition:all .15s}
+.lbtn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk);font-weight:600}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.fbtn{padding:8px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--surface);color:var(--muted);font-size:13px;text-align:center;font-family:inherit;transition:all .15s}
+.fbtn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk);font-weight:600}
+.srow{display:flex;gap:6px;margin-bottom:12px}
+.szbtn{padding:6px 14px;border:1px solid var(--border);border-radius:20px;cursor:pointer;background:var(--surface);color:var(--muted);font-size:12px;font-family:inherit;transition:all .15s}
+.szbtn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk);font-weight:600}
+
+/* ── Upload zone ── */
+.uzone{border:2px dashed var(--border2);border-radius:var(--r);padding:3rem 1.5rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.uzone:hover,.uzone.drag{border-color:var(--blue);background:var(--blue-lt)}
+
+/* ── Preview ── */
+.prev-shell{border-radius:var(--rs);overflow:hidden;min-height:180px;display:flex;align-items:center;justify-content:center;background-image:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%);background-size:18px 18px;border:1px solid var(--border)}
+.prev-shell svg,.prev-shell img{max-width:100%;max-height:220px}
+
+/* ── Crop ── */
+.cropwrap{display:flex;justify-content:center;background:var(--bg);border-radius:var(--rs);padding:8px;border:1px solid var(--border);margin-bottom:12px}
+#cropCanvas{display:block;border-radius:5px;cursor:crosshair;max-width:100%}
+.asp-btns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.asp-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:20px;cursor:pointer;background:var(--surface);color:var(--muted);font-size:12px;font-family:inherit}
+.asp-btn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk);font-weight:600}
+
+/* ── Vectorise ── */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.cmp-box{border:1px solid var(--border);border-radius:var(--rs);overflow:hidden}
+.cmp-box.vec{border-color:var(--blue)}
+.cmp-lbl{font-size:12px;font-weight:600;text-align:center;padding:8px;background:var(--bg);border-bottom:1px solid var(--border)}
+.cmp-lbl.vl{background:var(--blue-lt);color:var(--blue-dk);border-color:#bfdbfe}
+.cmp-img{min-height:130px;display:flex;align-items:center;justify-content:center;padding:12px;background-image:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%);background-size:16px 16px}
+.cmp-img img{max-width:100%;max-height:130px;object-fit:contain}
+.cmp-ft{font-size:11px;color:var(--muted);text-align:center;padding:7px;background:var(--bg);border-top:1px solid var(--border)}
+.qual-row{display:flex;gap:8px;margin-bottom:12px}
+.qbtn{flex:1;padding:9px 6px;border:1px solid var(--border);border-radius:var(--rs);cursor:pointer;background:var(--surface);color:var(--muted);font-size:13px;font-weight:500;text-align:center;font-family:inherit}
+.qbtn.on{border-color:var(--blue);background:var(--blue-lt);color:var(--blue-dk)}
+.qsub{font-size:11px;display:block;margin-top:2px;font-weight:400;opacity:.8}
+
+/* ── Approval gallery ── */
+.approve-layout{display:grid;grid-template-columns:260px 1fr;gap:1rem;align-items:start}
+.approve-sidebar{position:sticky;top:80px}
+.approve-progress{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:10px}
+.prog-bar-wrap{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:10px 0}
+.prog-bar-fill{height:100%;background:var(--green);border-radius:4px;transition:width .3s}
+.approve-groups{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ag-group{border-bottom:1px solid var(--border)}
+.ag-group:last-child{border-bottom:none}
+.ag-header{padding:10px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg)}
+.ag-header:hover{background:var(--border)}
+.ag-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ag-count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+.ag-items{display:none;padding:6px}
+.ag-items.open{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ag-item{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;transition:all .15s}
+.ag-item:hover{background:var(--bg)}
+.ag-item.active{background:var(--blue-lt);color:var(--blue-dk)}
+.ag-item.approved .ag-tick{color:var(--green)}
+.ag-item.skipped .ag-tick{color:var(--muted);text-decoration:line-through}
+.ag-tick{font-size:13px;flex-shrink:0}
+.fmt-preview-main{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem}
+.fmt-large-preview{display:flex;justify-content:center;margin-bottom:1.5rem}
+.fmt-preview-frame{border-radius:var(--rs);border:1px solid var(--border);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fmt-meta{display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:wrap}
+.meta-pill{font-size:12px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:20px;color:var(--muted)}
+.approve-actions{display:flex;gap:10px}
+.btn-approve{flex:2;padding:13px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s}
+.btn-approve:hover{background:#166534}
+.btn-approve.already{background:var(--green-lt);color:var(--green);border:2px solid var(--green)}
+.btn-skip{flex:1;padding:13px;background:transparent;color:var(--muted);border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;cursor:pointer;font-family:inherit}
+.btn-skip:hover{background:var(--bg)}
+.nav-row{display:flex;justify-content:space-between;margin-top:14px}
+
+/* ── Checkout ── */
+.checkout-summary{background:var(--green-lt);border:2px solid var(--green);border-radius:var(--r);padding:1.5rem;margin-bottom:1.5rem}
+.checkout-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #bbf7d0;font-size:14px}
+.checkout-line:last-child{border-bottom:none;font-size:18px;font-weight:700;margin-top:6px;padding-top:12px}
+.payment-methods{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.pm-pill{font-size:12px;padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--surface)}
+.invoice-note{background:var(--amber-lt);border:1px solid #fde68a;border-radius:var(--rs);padding:12px 14px;font-size:13px;color:var(--amber);margin-top:12px}
+
+/* ── Success ── */
+.success-hero{text-align:center;padding:2rem 1rem;background:var(--green-lt);border:2px solid var(--green);border-radius:var(--r);margin-bottom:1.5rem}
+.success-tick{font-size:48px;display:block;margin-bottom:12px}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dl-card{border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.dl-card.approved-dl{border-color:var(--green)}
+.dl-ico{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.dl-info{flex:1;min-width:0}
+.dl-name{font-size:12px;font-weight:500}
+.dl-desc{font-size:11px;color:var(--muted)}
+.dl-btn-sm{padding:5px 10px;border:1px solid var(--border2);border-radius:5px;background:var(--surface);font-size:11px;cursor:pointer;font-family:inherit}
+.dl-btn-sm.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.dl-btn-sm.done{background:var(--green-lt);color:var(--green);border-color:var(--green)}
+
+/* ── Account dashboard ── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.order-card{border:1px solid var(--border);border-radius:var(--rs);padding:1rem;display:flex;flex-direction:column;gap:8px}
+.order-date{font-size:12px;color:var(--muted)}
+.order-title{font-size:14px;font-weight:600}
+.order-status{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--green-lt);color:var(--green)}
+
+/* ── Spinner ── */
+.spinner{display:inline-block;width:32px;height:32px;border:2.5px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-screen{text-align:center;padding:3rem}
+
+/* ── Alerts ── */
+.alert{padding:12px 16px;border-radius:var(--rs);font-size:13px;margin-bottom:14px;display:flex;align-items:flex-start;gap:10px}
+.alert-warn{background:var(--amber-lt);border:1px solid #fde68a;color:var(--amber)}
+.alert-err{background:var(--red-lt);border:1px solid #fecaca;color:var(--red)}
+.alert-info{background:var(--blue-lt);border:1px solid #bfdbfe;color:var(--blue-dk)}
+
+/* ── Misc ── */
+.badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
+.badge-green{background:var(--green-lt);color:var(--green)}
+.badge-blue{background:var(--blue-lt);color:var(--blue-dk)}
+.badge-amber{background:var(--amber-lt);color:var(--amber)}
+.divider{border:none;border-top:1px solid var(--border);margin:1rem 0}
+@media(max-width:680px){
+  .two-col,.gr2,.approve-layout,.cmp-grid,.dash-grid,.dl-grid{grid-template-columns:1fr}
+  .style-grid{grid-template-columns:repeat(3,1fr)}
+  .ig5{grid-template-columns:repeat(4,1fr)}
+  .approve-sidebar{position:static}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Logo<span>Creator</span> <span style="font-size:11px;font-weight:500;color:var(--muted);margin-left:4px">Pro</span></div>
+  <div class="hdr-right">
+    <div id="userChip" class="user-chip" onclick="handleUserClick()" style="display:none">
+      <div class="user-dot" id="userInitial">?</div>
+      <span id="userEmail">Account</span>
+    </div>
+    <button class="btn btn-sm" id="loginBtn" onclick="showLogin()" style="display:none">Sign in</button>
+  </div>
+</header>
+
+<div id="stepsBar" style="display:none" class="steps-bar">
+  <div class="step-item" id="s1"><div class="step-num">1</div>Design</div>
+  <div class="step-item" id="s2"><div class="step-num">2</div>Approve</div>
+  <div class="step-item" id="s3"><div class="step-num">3</div>Checkout</div>
+  <div class="step-item" id="s4"><div class="step-num">4</div>Download</div>
+</div>
+
+<div class="wrap" id="main"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
+<script>
+/* ═══════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════ */
+const GROUPS=[
+  {id:"core",label:"Core business",dot:"#6366f1",bg:"#eff6ff",tc:"#1d4ed8",formats:[
+    {id:"svg",label:"SVG vector",desc:"Master file",ext:"svg",isSvgFmt:true,w:400,h:200},
+    {id:"png512",label:"PNG transparent",desc:"512×512",ext:"png",w:512,h:512,bg:null,pad:.12},
+    {id:"png2048",label:"PNG large",desc:"2048×2048",ext:"png",w:2048,h:2048,bg:null,pad:.12},
+    {id:"jpg",label:"JPG standard",desc:"1024×1024",ext:"jpg",w:1024,h:1024,bg:"#fff",pad:.12},
+    {id:"print",label:"Print ready",desc:"3300×3300",ext:"png",w:3300,h:3300,bg:null,pad:.10},
+    {id:"email",label:"Email signature",desc:"300×100",ext:"png",w:300,h:100,bg:null,pad:.08},
+  ]},
+  {id:"ico",label:"Favicons & icons",dot:"#8b5cf6",bg:"#faf5ff",tc:"#7e22ce",formats:[
+    {id:"fav16",label:"Favicon 16px",desc:"16×16",ext:"png",w:16,h:16,bg:null,pad:.04},
+    {id:"fav32",label:"Favicon 32px",desc:"32×32",ext:"png",w:32,h:32,bg:null,pad:.05},
+    {id:"fav64",label:"Favicon 64px",desc:"64×64",ext:"png",w:64,h:64,bg:null,pad:.05},
+    {id:"apple",label:"Apple touch icon",desc:"180×180",ext:"png",w:180,h:180,bg:"#fff",pad:.12},
+    {id:"android",label:"Android icon",desc:"192×192",ext:"png",w:192,h:192,bg:"#fff",pad:.12},
+    {id:"og",label:"OG image",desc:"1200×630",ext:"png",w:1200,h:630,bg:"#fff",pad:.18},
+  ]},
+  {id:"fb",label:"Facebook",dot:"#1877f2",bg:"#eff6ff",tc:"#1877f2",formats:[
+    {id:"fbprof",label:"Profile",desc:"170×170",ext:"png",w:170,h:170,bg:"#fff",pad:.10},
+    {id:"fbcover",label:"Cover photo",desc:"820×312",ext:"png",w:820,h:312,bg:"#fff",pad:.16},
+    {id:"fbpost",label:"Post",desc:"1200×630",ext:"png",w:1200,h:630,bg:"#fff",pad:.16},
+    {id:"fbstory",label:"Story",desc:"1080×1920",ext:"png",w:1080,h:1920,bg:"#fff",pad:.26},
+  ]},
+  {id:"ig",label:"Instagram",dot:"#e1306c",bg:"#fff1f2",tc:"#9f1239",formats:[
+    {id:"igprof",label:"Profile",desc:"320×320",ext:"png",w:320,h:320,bg:"#fff",pad:.10},
+    {id:"igsq",label:"Square post",desc:"1080×1080",ext:"png",w:1080,h:1080,bg:"#fff",pad:.15},
+    {id:"igport",label:"Portrait post",desc:"1080×1350",ext:"png",w:1080,h:1350,bg:"#fff",pad:.18},
+    {id:"igstory",label:"Story/Reel",desc:"1080×1920",ext:"png",w:1080,h:1920,bg:"#fff",pad:.26},
+  ]},
+  {id:"tw",label:"X (Twitter)",dot:"#111",bg:"#f8fafc",tc:"#0f172a",formats:[
+    {id:"twprof",label:"Profile",desc:"400×400",ext:"png",w:400,h:400,bg:"#fff",pad:.10},
+    {id:"twhead",label:"Header banner",desc:"1500×500",ext:"png",w:1500,h:500,bg:"#fff",pad:.16},
+    {id:"twpost",label:"Post image",desc:"1200×675",ext:"png",w:1200,h:675,bg:"#fff",pad:.15},
+  ]},
+  {id:"li",label:"LinkedIn",dot:"#0077b5",bg:"#eff6ff",tc:"#0c4a6e",formats:[
+    {id:"liprof",label:"Profile",desc:"400×400",ext:"png",w:400,h:400,bg:"#fff",pad:.10},
+    {id:"lilogo",label:"Company logo",desc:"300×300",ext:"png",w:300,h:300,bg:"#fff",pad:.10},
+    {id:"liban",label:"Company banner",desc:"1128×191",ext:"png",w:1128,h:191,bg:"#fff",pad:.14},
+    {id:"lipost",label:"Post image",desc:"1200×627",ext:"png",w:1200,h:627,bg:"#fff",pad:.15},
+  ]},
+  {id:"yt",label:"YouTube",dot:"#ff0000",bg:"#fef2f2",tc:"#991b1b",formats:[
+    {id:"yticon",label:"Channel icon",desc:"800×800",ext:"png",w:800,h:800,bg:"#fff",pad:.10},
+    {id:"ytban",label:"Banner",desc:"2560×1440",ext:"png",w:2560,h:1440,bg:"#fff",pad:.22},
+    {id:"ytthumb",label:"Thumbnail",desc:"1280×720",ext:"png",w:1280,h:720,bg:"#fff",pad:.15},
+  ]},
+  {id:"misc",label:"TikTok · Pinterest · Snapchat",dot:"#69c9d0",bg:"#ecfdf5",tc:"#065f46",formats:[
+    {id:"ttprof",label:"TikTok profile",desc:"200×200",ext:"png",w:200,h:200,bg:"#fff",pad:.10},
+    {id:"pinprof",label:"Pinterest profile",desc:"165×165",ext:"png",w:165,h:165,bg:"#fff",pad:.10},
+    {id:"pinpin",label:"Pinterest pin",desc:"1000×1500",ext:"png",w:1000,h:1500,bg:"#fff",pad:.18},
+    {id:"snap",label:"Snapchat story",desc:"1080×1920",ext:"png",w:1080,h:1920,bg:"#fff",pad:.26},
+  ]},
+];
+const ALL_FMTS=GROUPS.flatMap(g=>g.formats);
+
+const ICONS={
+  star:{n:"Star",p:"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"},
+  heart:{n:"Heart",p:"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"},
+  bolt:{n:"Bolt",p:"M13 2L3 14h9l-1 8 10-12h-9l1-8z"},
+  leaf:{n:"Leaf",p:"M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-.81C8.1 19 11 17.5 15 17c0 0 4-1 6-6-1.5 1.5-4 2-4 2s3-3 1-8z"},
+  sun:{n:"Sun",p:"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"},
+  diamond:{n:"Diamond",p:"M12 2L2 12l10 10 10-10L12 2z"},
+  wheat:{n:"Wheat",p:"M12 2v20M5 6c2-2 4-2 7 2-3-1-5 0-7-2M19 6c-2-2-4-2-7 2 3-1 5 0 7-2M5 10c2-2 4-2 7 2-3-1-5 0-7-2M19 10c-2-2-4-2-7 2 3-1 5 0 7-2"},
+  fire:{n:"Fire",p:"M12 1c0 4-4 6-4 10a4 4 0 0 0 8 0c0-3-2-4-2-7-1 1-1 3-2 3 0-3 0-4 0-6z"},
+  crown:{n:"Crown",p:"M2 19h20l-3-9-4 5-3-9-3 9-4-5-3 9z"},
+  shield:{n:"Shield",p:"M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"},
+  mountain:{n:"Mountain",p:"M3 20h18L13 4l-5 8-3-4-2 12z"},
+  drop:{n:"Drop",p:"M12 2C6 10 4 14 4 16a8 8 0 0 0 16 0c0-2-2-6-8-14z"},
+  sparkle:{n:"Sparkle",p:"M12 3v3M12 18v3M3 12h3M18 12h3M5.64 5.64l2.12 2.12M16.24 16.24l2.12 2.12M5.64 18.36l2.12-2.12M16.24 7.76l2.12-2.12"},
+  arrow:{n:"Arrow",p:"M5 12h14M12 5l7 7-7 7"},
+  circle:{n:"Circle",p:"M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"},
+};
+const LAYOUTS=[{id:"icon-left",n:"Icon left"},{id:"icon-top",n:"Icon above"},{id:"icon-right",n:"Icon right"},{id:"icon-only",n:"Icon only"},{id:"text-only",n:"Text only"},{id:"badge",n:"Badge"}];
+const FONTS=[{id:"sans",n:"Modern",f:"system-ui,Arial,sans-serif"},{id:"serif",n:"Classic",f:"Georgia,serif"},{id:"mono",n:"Technical",f:"Courier New,monospace"},{id:"round",n:"Friendly",f:"Trebuchet MS,sans-serif"}];
+const ASPECTS=[{l:"Free",v:null},{l:"1:1",v:1},{l:"4:3",v:4/3},{l:"16:9",v:16/9},{l:"4:5",v:4/5},{l:"2:1",v:2}];
+const TQ={simple:{l:"Simple",s:"Clean · small",c:8,o:18,lt:2.5,qt:2.5,b:1},balanced:{l:"Balanced",s:"Good detail",c:16,o:8,lt:1,qt:1,b:0},detailed:{l:"Detailed",s:"Max fidelity",c:32,o:4,lt:.5,qt:.5,b:0}};
+const MODELS=["claude-sonnet-4-20250514","claude-sonnet-4-6","claude-haiku-4-5-20251001"];
+const PRICE_AUD=50;
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let SCREEN="auth"; // auth | design | approve | checkout | success | account
+let USER=null;
+let LOGO={isSvg:false,svgCode:null,imgSrc:null,slug:"logo"};
+let APPROVALS={}; // fmtId -> 'approved'|'skipped'|'pending'
+let ACTIVE_FMT=null;
+let OPEN_GROUPS={};
+let PAYMENT={sessionId:null,paid:false,invoiceUrl:null};
+let DL_STATE={};
+
+// Design sub-state
+let DTAB="ai"; // ai | tpl | upload
+let AI={name:"",tag:"",ind:"",style:"modern",pc:"#2563eb",sc:"#1e293b",screen:"form",err:"",step:""};
+let TPL={icon:"star",lay:"icon-left",c1:"#2563eb",c2:"#1e293b",c3:"#ffffff",font:"sans",sz:"medium",name:"",tag:""};
+let UP={screen:"upload",imgSrc:null,rawSrc:null,rawSvg:false,vecSvg:null,vecErr:null,vecKB:0,tq:"balanced",slug:"logo"};
+let CS={img:null,cW:0,cH:0,crop:{x:0,y:0,w:0,h:0},drag:null,asp:null};
+
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ═══════════════════════════════════════════════
+   AUTH (Netlify Identity)
+═══════════════════════════════════════════════ */
+netlifyIdentity.on("init",user=>{USER=user;if(user)onLogin(user);else showScreen("auth");});
+netlifyIdentity.on("login",user=>{USER=user;netlifyIdentity.close();onLogin(user);});
+netlifyIdentity.on("logout",()=>{USER=null;showScreen("auth");});
+
+function onLogin(user){
+  const el=$("userEmail"),dot=$("userInitial"),chip=$("userChip"),lb=$("loginBtn");
+  if(el)el.textContent=user.email.split("@")[0];
+  if(dot)dot.textContent=(user.email[0]||"?").toUpperCase();
+  if(chip)chip.style.display="flex";
+  if(lb)lb.style.display="none";
+  // Check if returning from Stripe
+  const params=new URLSearchParams(location.search);
+  if(params.get("success")==="true"&&params.get("session_id")){
+    verifyPayment(params.get("session_id"));
+    history.replaceState({},"",location.pathname);
+  } else if(params.get("cancelled")==="true"){
+    history.replaceState({},"",location.pathname);
+    showScreen("checkout");
+  } else {
+    showScreen("design");
+  }
+}
+
+function showLogin(){netlifyIdentity.open("login");}
+function handleUserClick(){
+  if(USER){const m=confirm(`Signed in as ${USER.email}\n\nAccount Dashboard — view invoices and past orders?`);if(m)showScreen("account");}
+}
+function signOut(){netlifyIdentity.logout();}
+
+/* ═══════════════════════════════════════════════
+   SCREEN ROUTER
+═══════════════════════════════════════════════ */
+function showScreen(s){
+  SCREEN=s;
+  const sb=$("stepsBar");
+  const steps=["s1","s2","s3","s4"];
+  const stepMap={design:0,approve:1,checkout:2,success:3};
+  if(["design","approve","checkout","success"].includes(s)){
+    sb.style.display="flex";
+    steps.forEach((id,i)=>{
+      const el=$(id);el.className="step-item";
+      if(i<stepMap[s])el.classList.add("done");
+      else if(i===stepMap[s])el.classList.add("active");
+    });
+  } else { sb.style.display="none"; }
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  const m=$("main");
+  if(SCREEN==="auth") m.innerHTML=rAuth();
+  else if(SCREEN==="design") m.innerHTML=rDesign();
+  else if(SCREEN==="approve") m.innerHTML=rApprove();
+  else if(SCREEN==="checkout") m.innerHTML=rCheckout();
+  else if(SCREEN==="success") m.innerHTML=rSuccess();
+  else if(SCREEN==="account") m.innerHTML=rAccount();
+  bind();
+  if(SCREEN==="design"&&DTAB==="tpl") refreshTPL();
+  if(SCREEN==="approve") renderActiveFmt();
+  if(SCREEN==="design"&&DTAB==="upload"&&UP.screen==="crop") setTimeout(initCrop,50);
+}
+
+/* ═══════════════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════════════ */
+function rAuth(){
+  return`<div style="max-width:480px;margin:4rem auto">
+  <div class="card" style="text-align:center;padding:3rem">
+    <div style="font-size:40px;margin-bottom:16px">✦</div>
+    <h1 style="font-size:26px;font-weight:800;margin-bottom:8px">Logo<span style="color:var(--blue)">Creator</span> Pro</h1>
+    <p style="color:var(--muted);margin-bottom:28px;font-size:15px">Create a professional logo in minutes.<br/>Approve your designs. Pay once. Download everything.</p>
+    <button class="btn btn-primary btn-lg btn-w" onclick="showLogin()" style="margin-bottom:12px">Get started — it's free to design</button>
+    <p style="font-size:12px;color:var(--muted)">$50 AUD to download all formats · No subscription</p>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:center;gap:24px;font-size:13px;color:var(--muted)">
+      <span>✓ AI logo generation</span>
+      <span>✓ 40+ export formats</span>
+      <span>✓ Invoice included</span>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   DESIGN SCREEN
+═══════════════════════════════════════════════ */
+function rDesign(){
+  let body="";
+  if(DTAB==="ai") body=rAIDesign();
+  else if(DTAB==="tpl") body=rTPLDesign();
+  else body=rUploadDesign();
+  return`<div>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px">
+    <div><h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Design your logo</h2>
+    <p style="color:var(--muted)">Choose how you want to create your logo — preview is free.</p></div>
+    ${LOGO.isSvg||LOGO.imgSrc?`<button class="btn btn-green" onclick="proceedToApprove()">Review &amp; approve formats →</button>`:''}
+  </div>
+  <div class="tabs">
+    <button class="tab${DTAB==="ai"?" active":""}" onclick="setDTab('ai')">Generate with AI</button>
+    <button class="tab${DTAB==="tpl"?" active":""}" onclick="setDTab('tpl')">Design from template</button>
+    <button class="tab${DTAB==="upload"?" active":""}" onclick="setDTab('upload')">Upload &amp; convert</button>
+  </div>
+  ${body}
+  </div>`;
+}
+
+function setDTab(t){DTAB=t;render();}
+
+/* AI Design */
+function rAIDesign(){
+  if(AI.screen==="generating") return rAIGen();
+  return`<div class="two-col">
+  <div class="card">
+    <div class="f14"><label class="fl">Business name *</label><input class="fi" id="aname" type="text" value="${esc(AI.name)}" placeholder="e.g. Rays Bakery" maxlength="50"/></div>
+    <div class="gr2 f14">
+      <div><label class="fl">Tagline</label><input class="fi" id="atag" type="text" value="${esc(AI.tag)}" placeholder="Fresh &amp; Bang on Money" maxlength="60"/></div>
+      <div><label class="fl">Industry</label><input class="fi" id="aind" type="text" value="${esc(AI.ind)}" placeholder="e.g. Bakery"/></div>
+    </div>
+    <div class="slbl">Style</div>
+    <div class="style-grid" style="margin-bottom:16px">${["modern","classic","bold","tech","playful"].map(s=>`<button class="sbtn${AI.style===s?" on":""}" data-sty="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join("")}</div>
+    <div class="slbl">Brand colours</div>
+    <div class="gr2 f14">
+      <div class="crow"><input type="color" class="cpick" id="apc" value="${AI.pc}"/><span class="clbl">Primary</span></div>
+      <div class="crow"><input type="color" class="cpick" id="asc" value="${AI.sc}"/><span class="clbl">Secondary</span></div>
+    </div>
+    ${AI.err?`<div class="alert alert-err">${esc(AI.err)}</div>`:""}
+    <button class="btn btn-primary btn-w" id="genBtn" ${!AI.name.trim()?"disabled":""}>Generate logo with AI →</button>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">Usually 10–20 seconds</p>
+  </div>
+  <div class="card">
+    <div class="slbl">Live preview</div>
+    <div class="prev-shell" id="aiPrev" style="margin-bottom:12px">${LOGO.isSvg?LOGO.svgCode:LOGO.imgSrc?`<img src="${LOGO.imgSrc}"/>`:'<p style="color:var(--muted);font-size:14px">Your logo will appear here</p>'}</div>
+    ${LOGO.isSvg||LOGO.imgSrc?`<button class="btn btn-green btn-w" onclick="proceedToApprove()">Looks good — approve formats →</button>`:''}
+  </div>
+  </div>`;
+}
+
+function rAIGen(){
+  const steps=["Connecting","Generating SVG","Processing"];
+  const si=steps.indexOf(AI.step);
+  return`<div class="card gen-screen">
+  <div class="spinner"></div>
+  <div style="font-size:18px;font-weight:700;margin-bottom:8px">Designing your logo...</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:16px">${AI.step||"Starting..."}</div>
+  <div style="display:flex;gap:8px;justify-content:center">${steps.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i<si?"var(--green)":i===si?"var(--blue)":"var(--border)"}"></div>`).join("")}</div>
+  </div>`;
+}
+
+/* Template Design */
+function iconSvgPath(icon,color,size=24){
+  const ic=ICONS[icon]||ICONS.star;
+  return`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">${ic.p.split("M").filter(Boolean).map(seg=>`<path d="M${seg.trim()}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`;
+}
+
+function buildTPLSvg(){
+  const W=400,H=200,nm=TPL.name||"Your Brand",tg=TPL.tag||"";
+  const c1=TPL.c1,c2=TPL.c2,c3=TPL.c3,ff=FONTS.find(f=>f.id===TPL.font)?.f||"Arial,sans-serif";
+  const isz={small:36,medium:52,large:72}[TPL.sz]||52;
+  const bg=c3&&c3!=="transparent"?`<rect width="${W}" height="${H}" fill="${c3}"/>`:"";
+  let body="";
+  const lay=TPL.lay;
+  if(lay==="icon-only"){const cx=W/2,cy=H/2,r=Math.min(W,H)/2-12;body=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c1}" opacity="0.12"/><g transform="translate(${cx-isz/2},${cy-isz/2})">${iconSvgPath(TPL.icon,c1,isz)}</g>`;}
+  else if(lay==="text-only"){const fs=Math.min(48,W*.12),ts=Math.min(18,fs*.42);body=`<text x="${W/2}" y="${H/2+(tg?-ts:8)}" text-anchor="middle" font-family="${ff}" font-size="${fs}" font-weight="700" fill="${c1}">${nm}</text>${tg?`<text x="${W/2}" y="${H/2+ts+10}" text-anchor="middle" font-family="${ff}" font-size="${ts}" fill="${c2}" opacity="0.8">${tg}</text>`:""}`;}
+  else if(lay==="icon-top"){const icX=W/2-isz/2,icY=16,fs=Math.min(36,W*.09),ts=Math.min(15,fs*.42),ty=icY+isz+fs+4;body=`<g transform="translate(${icX},${icY})">${iconSvgPath(TPL.icon,c1,isz)}</g><text x="${W/2}" y="${ty}" text-anchor="middle" font-family="${ff}" font-size="${fs}" font-weight="700" fill="${c2}">${nm}</text>${tg?`<text x="${W/2}" y="${ty+ts+6}" text-anchor="middle" font-family="${ff}" font-size="${ts}" fill="${c2}" opacity="0.7">${tg}</text>`:""}`;}
+  else if(lay==="badge"){const cx=W/2,cy=H/2,r=Math.min(W,H)/2-4,ic=ICONS[TPL.icon]||ICONS.star;const isvg=`<svg width="${isz}" height="${isz}" viewBox="0 0 24 24" fill="none">${ic.p.split("M").filter(Boolean).map(seg=>`<path d="M${seg.trim()}" fill="none" stroke="${c3}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`).join("")}</svg>`;const icX=cx-isz/2,icY=cy-isz/2-(tg?14:8),fs=Math.min(26,W*.075),ts=Math.min(12,fs*.45),ty=icY+isz+fs+2;body=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c1}"/><g transform="translate(${icX},${icY})">${isvg}</g><text x="${cx}" y="${ty}" text-anchor="middle" font-family="${ff}" font-size="${fs}" font-weight="700" fill="${c3}">${nm}</text>${tg?`<text x="${cx}" y="${ty+ts+4}" text-anchor="middle" font-family="${ff}" font-size="${ts}" fill="${c3}" opacity="0.85">${tg}</text>`:""}`;}
+  else{const isr=lay==="icon-right",g=12,fs=Math.min(36,W*.09),ts=Math.min(14,fs*.4),tw=Math.min(nm.length*fs*.6,W*.55),tW=isz+g+tw,sx=(W-tW)/2,icX=isr?sx+tW-isz:sx,txX=isr?sx:sx+isz+g,icY=H/2-isz/2,ty=H/2+(tg?-ts*.6:fs*.36);body=`<g transform="translate(${icX},${icY})">${iconSvgPath(TPL.icon,c1,isz)}</g><text x="${txX}" y="${ty}" font-family="${ff}" font-size="${fs}" font-weight="700" fill="${c2}">${nm}</text>${tg?`<text x="${txX}" y="${ty+ts+8}" font-family="${ff}" font-size="${ts}" fill="${c2}" opacity="0.7">${tg}</text>`:""}`;}
+  return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${bg}${body}</svg>`;
+}
+
+function refreshTPL(){
+  const svg=buildTPLSvg();
+  const prev=$("tplPrev");if(prev)prev.innerHTML=svg;
+  const ig=$("iGrid");if(ig)ig.innerHTML=Object.entries(ICONS).map(([k,v])=>`<button class="ibtn${TPL.icon===k?" on":""}" data-ico="${k}" title="${v.n}">${iconSvgPath(k,"currentColor",20)}</button>`).join("");
+  const lg=$("lGrid");if(lg)lg.innerHTML=LAYOUTS.map(l=>`<button class="lbtn${TPL.lay===l.id?" on":""}" data-lay="${l.id}">${l.n}</button>`).join("");
+  const fg=$("fGrid");if(fg)fg.innerHTML=FONTS.map(f=>`<button class="fbtn${TPL.font===f.id?" on":""}" data-fnt="${f.id}" style="font-family:${f.f}">${f.n}</button>`).join("");
+  LOGO={isSvg:true,svgCode:svg,imgSrc:null,slug:(TPL.name||"logo").toLowerCase().replace(/[^a-z0-9]+/g,"-")};
+}
+
+function rTPLDesign(){
+  return`<div class="two-col">
+  <div>
+    <div class="card">
+      <div class="f14"><label class="fl">Business name</label><input class="fi" id="tname" type="text" value="${esc(TPL.name)}" placeholder="Your Brand" maxlength="30"/></div>
+      <div><label class="fl">Tagline</label><input class="fi" id="ttag" type="text" value="${esc(TPL.tag)}" placeholder="Your tagline" maxlength="40"/></div>
+    </div>
+    <div class="card">
+      <div class="slbl">Icon</div>
+      <div class="ig5" id="iGrid" style="margin-bottom:14px"></div>
+      <div class="slbl">Layout</div>
+      <div class="lg3" id="lGrid"></div>
+      <div class="slbl">Font</div>
+      <div class="fg2" id="fGrid"></div>
+      <div class="slbl">Icon size</div>
+      <div class="srow">
+        <button class="szbtn${TPL.sz==="small"?" on":""}" data-sz="small">Small</button>
+        <button class="szbtn${TPL.sz==="medium"?" on":""}" data-sz="medium">Medium</button>
+        <button class="szbtn${TPL.sz==="large"?" on":""}" data-sz="large">Large</button>
+      </div>
+      <div class="slbl">Colours</div>
+      <div class="crow"><input type="color" class="cpick" id="tc1" value="${TPL.c1}"/><span class="clbl">Primary</span></div>
+      <div class="crow"><input type="color" class="cpick" id="tc2" value="${TPL.c2}"/><span class="clbl">Secondary</span></div>
+      <div class="crow"><input type="color" class="cpick" id="tc3" value="${TPL.c3}"/><span class="clbl">Background</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="slbl">Live preview</div>
+      <div class="prev-shell" id="tplPrev" style="margin-bottom:14px"></div>
+      <button class="btn btn-green btn-w" onclick="proceedToApprove()">Looks good — approve formats →</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+/* Upload Design */
+function rUploadDesign(){
+  if(UP.screen==="crop") return rCrop();
+  if(UP.screen==="vectorizing") return`<div class="card gen-screen"><div class="spinner"></div><div style="font-size:16px;font-weight:600;margin-bottom:6px">Converting to vector...</div><div style="font-size:14px;color:var(--muted)">Running <strong>${TQ[UP.tq].l}</strong> trace</div></div>`;
+  if(UP.screen==="compare") return rCompare();
+  if(UP.screen==="done") return`<div class="two-col"><div class="card"><div class="prev-shell">${LOGO.isSvg?LOGO.svgCode:`<img src="${LOGO.imgSrc}"/>`}</div><p style="font-size:13px;color:var(--muted);margin-top:10px;text-align:center">Logo ready · ${LOGO.isSvg?"SVG vector":"PNG raster"}</p></div><div class="card"><h3 style="margin-bottom:12px">Upload another?</h3><button class="btn btn-w" onclick="UP.screen='upload';render()">Upload new logo</button><div class="divider"></div><button class="btn btn-green btn-w" onclick="proceedToApprove()">Approve formats &amp; continue →</button></div></div>`;
+  return`<div class="card">
+  <div class="uzone" id="dz">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 12px;display:block;color:var(--muted)"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p style="font-size:15px;color:var(--muted);margin-bottom:6px">Drop your logo here</p>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">PNG, JPG, SVG or WebP · auto-converts to vector</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn" id="browseBtn">Browse files</button>
+      <button class="btn" id="pasteBtn">Paste (Ctrl+V)</button>
+    </div>
+  </div>
+  <input type="file" id="fi" accept="image/*,.svg" style="display:none"/>
+  </div>`;
+}
+
+function rCrop(){
+  return`<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div><div style="font-size:16px;font-weight:700;margin-bottom:3px">Crop your logo</div>
+    <div style="font-size:13px;color:var(--muted)">Select the exact area before vectorising</div></div>
+    <button class="btn btn-sm" id="rCrop">Reset</button>
+  </div>
+  <div class="cropwrap"><canvas id="cropCanvas"></canvas></div>
+  <div class="slbl" style="margin-top:12px">Aspect ratio</div>
+  <div class="asp-btns">${ASPECTS.map((a,i)=>`<button class="asp-btn${CS.asp===a.v?" on":""}" data-asp="${i}">${a.l}</button>`).join("")}</div>
+  <div style="display:flex;gap:10px"><button class="btn btn-primary" id="applyCrop" style="flex:2">Crop &amp; vectorise →</button><button class="btn" id="skipCrop" style="flex:1">Skip crop</button></div>
+  </div>`;
+}
+
+function rCompare(){
+  const vs=UP.vecSvg?`data:image/svg+xml;charset=utf-8,${encodeURIComponent(UP.vecSvg)}`:null;
+  return`<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div><div style="font-size:16px;font-weight:700;margin-bottom:3px">Vectorisation result</div><div style="font-size:13px;color:var(--muted)">Compare — choose your version</div></div>
+    <button class="btn btn-sm" id="bCrop">← Re-crop</button>
+  </div>
+  ${UP.vecErr?`<div class="alert alert-err" style="margin-bottom:12px">${esc(UP.vecErr)}</div>`:""}
+  <div class="cmp-grid">
+    <div class="cmp-box"><div class="cmp-lbl">Original raster</div><div class="cmp-img"><img src="${UP.imgSrc}" alt="Original"/></div><div class="cmp-ft">Blurry when enlarged</div></div>
+    <div class="cmp-box${vs?" vec":""}"><div class="cmp-lbl${vs?" vl":""}">SVG vector</div><div class="cmp-img">${vs?`<img src="${vs}" alt="Vector"/>`:'<p style="font-size:13px;color:var(--muted)">Not available</p>'}</div><div class="cmp-ft">${vs?`Sharp at any size · ~${UP.vecKB} KB`:"Use PNG instead"}</div></div>
+  </div>
+  <div class="slbl">Trace quality</div>
+  <div class="qual-row">${Object.entries(TQ).map(([k,v])=>`<button class="qbtn${UP.tq===k?" on":""}" data-qual="${k}">${v.l}<span class="qsub">${v.s}</span></button>`).join("")}</div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn btn-sm" id="rTrace">↺ Re-trace</button></div>
+  <div style="display:flex;gap:10px">
+    ${vs?`<button class="btn btn-primary" id="useVec" style="flex:2">Use SVG vector</button>`:""}
+    <button class="btn" id="keepPng" style="flex:1">Use original PNG</button>
+  </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════
+   APPROVAL SCREEN
+═══════════════════════════════════════════════ */
+function proceedToApprove(){
+  if(!LOGO.isSvg&&!LOGO.imgSrc) return;
+  // Initialise approvals
+  ALL_FMTS.forEach(f=>{if(!APPROVALS[f.id])APPROVALS[f.id]="pending";});
+  GROUPS.forEach(g=>{OPEN_GROUPS[g.id]=true;});
+  ACTIVE_FMT=ALL_FMTS.find(f=>!f.isSvgFmt)?.id||ALL_FMTS[0].id;
+  showScreen("approve");
+}
+
+function approvedCount(){return Object.values(APPROVALS).filter(v=>v==="approved").length;}
+function reviewedCount(){return Object.values(APPROVALS).filter(v=>v!=="pending").length;}
+
+function rApprove(){
+  const total=ALL_FMTS.length;
+  const approved=approvedCount();
+  const reviewed=reviewedCount();
+  return`<div>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px">
+    <div><h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Approve your formats</h2>
+    <p style="color:var(--muted)">Review each format, approve the ones you want, skip the rest.</p></div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn" onclick="showScreen('design')">← Back to design</button>
+      <button class="btn btn-green${approved===0?" disabled":""}" onclick="approved>0&&showScreen('checkout')">Proceed to checkout — $${PRICE_AUD} AUD →</button>
+    </div>
+  </div>
+
+  <div class="approve-layout">
+    <div class="approve-sidebar">
+      <div class="approve-progress">
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px">${approved} format${approved===1?"":"s"} approved</div>
+        <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${Math.round(approved/total*100)}%"></div></div>
+        <div style="font-size:12px;color:var(--muted)">${reviewed} of ${total} reviewed</div>
+        ${approved>0?`<button class="btn btn-green btn-w" onclick="showScreen('checkout')" style="margin-top:12px">Pay $${PRICE_AUD} AUD →</button>`:'<p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">Approve at least one format to proceed</p>'}
+      </div>
+      <div class="approve-groups">
+        ${GROUPS.map(g=>{
+          const fmts=g.formats.filter(f=>!f.isSvgFmt);
+          const appCount=fmts.filter(f=>APPROVALS[f.id]==="approved").length;
+          const isOpen=OPEN_GROUPS[g.id];
+          return`<div class="ag-group">
+          <div class="ag-header" onclick="OPEN_GROUPS['${g.id}']=!OPEN_GROUPS['${g.id}'];render()">
+            <span class="ag-dot" style="background:${g.dot}"></span>
+            <span style="font-size:12px">${g.label}</span>
+            <span class="ag-count">${appCount>0?`<span style="color:var(--green);font-weight:600">${appCount} ✓</span>`:""}</span>
+          </div>
+          <div class="ag-items${isOpen?" open":""}">
+            ${fmts.map(f=>{
+              const st=APPROVALS[f.id]||"pending";
+              return`<div class="ag-item${ACTIVE_FMT===f.id?" active":""} ${st}" onclick="ACTIVE_FMT='${f.id}';renderActiveFmt()">
+                <span class="ag-tick">${st==="approved"?"✓":st==="skipped"?"–":"○"}</span>
+                <span style="font-size:11px">${f.label}</span>
+              </div>`;
+            }).join("")}
+          </div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="fmt-preview-main" id="fmtPreviewMain">
+      <p style="color:var(--muted)">Select a format from the left to preview it</p>
+    </div>
+  </div>
+  </div>`;
+}
+
+function prevDims(fmt){
+  const fW=fmt.w,fH=fmt.h;
+  if(fW<=64&&fH<=64){const m=Math.max(2,Math.floor(120/Math.max(fW,fH)));return{dW:fW*m,dH:fH*m,note:`Shown ${m}× actual size`};}
+  const sc=Math.min(540/fW,320/fH);return{dW:Math.round(fW*sc),dH:Math.round(fH*sc),note:null};
+}
+
+function renderActiveFmt(){
+  const el=$("fmtPreviewMain");if(!el)return;
+  const fmt=ALL_FMTS.find(f=>f.id===ACTIVE_FMT);if(!fmt){el.innerHTML="<p style='color:var(--muted)'>Select a format from the left</p>";return;}
+  const{dW,dH,note}=prevDims(fmt);
+  const bg=fmt.bg||null;
+  const chkd=`background-image:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%);background-size:16px 16px`;
+  const prevSrc=LOGO.isSvg?`data:image/svg+xml;charset=utf-8,${encodeURIComponent(LOGO.svgCode)}`:LOGO.imgSrc;
+  const padPx=Math.round(Math.min(dW,dH)*(fmt.pad||.12));
+  const status=APPROVALS[fmt.id]||"pending";
+  const idx=ALL_FMTS.findIndex(f=>f.id===ACTIVE_FMT);
+  const prevFmt=idx>0?ALL_FMTS[idx-1]:null;
+  const nextFmt=idx<ALL_FMTS.length-1?ALL_FMTS[idx+1]:null;
+
+  el.innerHTML=`
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px">
+    <div>
+      <h3 style="font-size:18px;font-weight:700;margin-bottom:4px">${fmt.label}</h3>
+      <div class="fmt-meta">
+        <span class="meta-pill">${fmt.w}×${fmt.h}px</span>
+        <span class="meta-pill">${fmt.ext.toUpperCase()}</span>
+        <span class="meta-pill">${bg?"White bg":"Transparent"}</span>
+        ${note?`<span class="meta-pill">${note}</span>`:""}
+        <span class="meta-pill${status==="approved"?" badge badge-green":status==="skipped"?" badge badge-amber":""}">${status==="approved"?"✓ Approved":status==="skipped"?"– Skipped":"Not yet reviewed"}</span>
+      </div>
+    </div>
+  </div>
+  <div class="fmt-large-preview">
+    <div class="fmt-preview-frame" style="${bg?`background:${bg}`:chkd};width:${dW}px;height:${dH}px;padding:${padPx}px;flex-shrink:0">
+      <img src="${prevSrc}" style="max-width:100%;max-height:100%;object-fit:contain;display:block"/>
+    </div>
+  </div>
+  <div class="approve-actions">
+    <button class="btn-approve${status==="approved"?" already":""}" onclick="approveFormat('${fmt.id}')">
+      ${status==="approved"?"✓ Approved — click to undo":"✓ Approve this format"}
+    </button>
+    <button class="btn-skip" onclick="skipFormat('${fmt.id}')">Skip — don't include</button>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-sm" onclick="navFmt('${prevFmt?.id||""}')" ${!prevFmt?"disabled":""}>← Previous</button>
+    <span style="font-size:12px;color:var(--muted)">${idx+1} of ${ALL_FMTS.length}</span>
+    <button class="btn btn-sm" onclick="navFmt('${nextFmt?.id||""}')" ${!nextFmt?"disabled":""}>Next →</button>
+  </div>`;
+}
+
+function approveFormat(fid){APPROVALS[fid]=APPROVALS[fid]==="approved"?"pending":"approved";renderActiveFmt();updateSidebar();}
+function skipFormat(fid){APPROVALS[fid]=APPROVALS[fid]==="skipped"?"pending":"skipped";renderActiveFmt();updateSidebar();}
+function navFmt(fid){if(fid){ACTIVE_FMT=fid;renderActiveFmt();updateSidebar();}}
+
+function updateSidebar(){
+  // Update progress
+  const approved=approvedCount(),total=ALL_FMTS.length,reviewed=reviewedCount();
+  const fill=$(".prog-bar-fill");if(fill)fill.style.width=Math.round(approved/total*100)+"%";
+  const el=$(".approve-progress");
+  if(el){
+    el.querySelector("div").textContent=`${approved} format${approved===1?"":"s"} approved`;
+    el.querySelectorAll("div")[2].textContent=`${reviewed} of ${total} reviewed`;
+  }
+  // Update items
+  document.querySelectorAll(".ag-item").forEach(item=>{
+    const fid=item.querySelector(".ag-tick").closest(".ag-item")?.dataset?.fid||"";
+  });
+  // Simpler: re-render sidebar only
+  const sidebar=$(".approve-sidebar");
+  if(sidebar){
+    sidebar.innerHTML=sidebar.innerHTML; // force redraw via render
+    render(); // full render is simpler here
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   CHECKOUT SCREEN
+═══════════════════════════════════════════════ */
+function rCheckout(){
+  const approved=ALL_FMTS.filter(f=>APPROVALS[f.id]==="approved");
+  const groups=GROUPS.map(g=>({...g,approved:g.formats.filter(f=>APPROVALS[f.id]==="approved")})).filter(g=>g.approved.length>0);
+  return`<div>
+  <div style="margin-bottom:1.5rem">
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Order summary</h2>
+    <p style="color:var(--muted)">Review your approved formats, then complete payment.</p>
+  </div>
+  <div class="two-col">
+  <div>
+    <div class="checkout-summary">
+      <div class="checkout-line"><span>Logo package — all approved formats</span><span></span></div>
+      ${groups.map(g=>`<div class="checkout-line" style="font-size:12px;color:var(--muted);border-color:#bbf7d0">
+        <span>${g.label}</span><span>${g.approved.length} format${g.approved.length===1?"":"s"}</span>
+      </div>`).join("")}
+      <div class="checkout-line"><span>${approved.length} formats total</span><span style="color:var(--green)">$${PRICE_AUD}.00 AUD</span></div>
+    </div>
+    <div class="card">
+      <div class="slbl">Payment methods accepted</div>
+      <div class="payment-methods">
+        <span class="pm-pill">💳 Credit / Debit card</span>
+        <span class="pm-pill"> Apple Pay</span>
+        <span class="pm-pill"> Google Pay</span>
+      </div>
+      <div class="invoice-note">📄 A tax invoice will be emailed to <strong>${USER?.email||"your account email"}</strong> automatically after payment.</div>
+    </div>
+    <button class="btn btn-green btn-w btn-lg" onclick="startCheckout()">Pay $${PRICE_AUD}.00 AUD →</button>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">Secure checkout powered by Stripe · SSL encrypted</p>
+    <button class="btn-ghost btn-w" onclick="showScreen('approve')" style="margin-top:8px;width:100%;padding:8px">← Back to approvals</button>
+  </div>
+  <div class="card">
+    <div class="slbl">Approved formats (${approved.length})</div>
+    ${groups.map(g=>`<div style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:${g.dot};display:inline-block"></span>${g.label}</div>
+      ${g.approved.map(f=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--border)"><span style="color:var(--green)">✓</span>${f.label} <span style="color:var(--muted);font-size:11px">${f.desc}</span></div>`).join("")}
+    </div>`).join("")}
+  </div>
+  </div>
+  </div>`;
+}
+
+async function startCheckout(){
+  const approved=ALL_FMTS.filter(f=>APPROVALS[f.id]==="approved");
+  if(!approved.length){alert("Please approve at least one format.");return;}
+  // Save state to sessionStorage before redirect
+  sessionStorage.setItem("lc_logo",JSON.stringify(LOGO));
+  sessionStorage.setItem("lc_approvals",JSON.stringify(APPROVALS));
+  try{
+    const res=await fetch("/api/create-checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userEmail:USER?.email,approvedCount:approved.length,approvedFormats:approved.map(f=>f.id),logoSlug:LOGO.slug})});
+    const data=await res.json();
+    if(data.url){window.location.href=data.url;}
+    else{alert("Checkout error: "+JSON.stringify(data));}
+  }catch(e){alert("Could not start checkout: "+e.message);}
+}
+
+async function verifyPayment(sessionId){
+  $("main").innerHTML=`<div class="card gen-screen"><div class="spinner"></div><div style="font-size:16px;font-weight:600">Verifying payment...</div></div>`;
+  try{
+    // Restore logo state from sessionStorage
+    const savedLogo=sessionStorage.getItem("lc_logo");
+    const savedApprovals=sessionStorage.getItem("lc_approvals");
+    if(savedLogo){LOGO=JSON.parse(savedLogo);}
+    if(savedApprovals){APPROVALS=JSON.parse(savedApprovals);}
+    const res=await fetch("/api/verify-payment",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sessionId})});
+    const data=await res.json();
+    if(data.paid){
+      PAYMENT={sessionId,paid:true,invoiceUrl:data.invoiceUrl};
+      DL_STATE={};
+      showScreen("success");
+    } else {
+      $("main").innerHTML=`<div class="card"><div class="alert alert-err">Payment could not be verified. Please contact support.</div></div>`;
+    }
+  }catch(e){$("main").innerHTML=`<div class="card"><div class="alert alert-err">Error: ${e.message}</div></div>`;}
+}
+
+/* ═══════════════════════════════════════════════
+   SUCCESS + DOWNLOAD SCREEN
+═══════════════════════════════════════════════ */
+function rSuccess(){
+  const approved=ALL_FMTS.filter(f=>APPROVALS[f.id]==="approved");
+  return`<div>
+  <div class="success-hero">
+    <span class="success-tick">✓</span>
+    <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;color:var(--green)">Payment successful!</h2>
+    <p style="font-size:15px;color:var(--green);margin-bottom:12px">${approved.length} formats unlocked for download</p>
+    <p style="font-size:13px;color:var(--muted)">An invoice has been emailed to <strong>${USER?.email}</strong></p>
+    ${PAYMENT.invoiceUrl?`<a href="${PAYMENT.invoiceUrl}" target="_blank" class="btn btn-sm" style="margin-top:10px;display:inline-flex">View invoice PDF →</a>`:""}
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px">
+    <div><h3 style="font-weight:700">Your downloads</h3><p style="font-size:13px;color:var(--muted)">Downloads available for 30 days from purchase</p></div>
+    <button class="btn btn-dark" onclick="downloadAll()">↓ Download all ${approved.length} formats</button>
+  </div>
+  <div class="dl-grid">
+    ${GROUPS.map(g=>{
+      const appFmts=g.formats.filter(f=>APPROVALS[f.id]==="approved");
+      if(!appFmts.length)return"";
+      return`<div style="grid-column:1/-1"><div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:${g.dot};display:inline-block"></span>${g.label}</div><div class="dl-grid">${appFmts.map(f=>`<div class="dl-card approved-dl">
+        <div class="dl-ico" style="background:${g.bg};color:${g.tc}">${f.ext.toUpperCase()}</div>
+        <div class="dl-info"><div class="dl-name">${f.label}</div><div class="dl-desc">${f.desc}</div></div>
+        <button class="dl-btn-sm${DL_STATE[f.id]==="done"?" done":DL_STATE[f.id]==="loading"?"":""}" data-dl="${f.id}" onclick="dlOne('${f.id}')">${DL_STATE[f.id]==="loading"?"…":DL_STATE[f.id]==="done"?"✓":"↓"}</button>
+      </div>`).join("")}</div></div>`;
+    }).join("")}
+  </div>
+  <div style="margin-top:1.5rem;text-align:center">
+    <button class="btn" onclick="startNew()">Create another logo</button>
+  </div>
+  </div>`;
+}
+
+function startNew(){LOGO={isSvg:false,svgCode:null,imgSrc:null,slug:"logo"};APPROVALS={};PAYMENT={sessionId:null,paid:false,invoiceUrl:null};DL_STATE={};AI={name:"",tag:"",ind:"",style:"modern",pc:"#2563eb",sc:"#1e293b",screen:"form",err:"",step:""};showScreen("design");}
+
+/* ═══════════════════════════════════════════════
+   ACCOUNT DASHBOARD
+═══════════════════════════════════════════════ */
+function rAccount(){
+  return`<div>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+    <div><h2 style="font-size:22px;font-weight:700;margin-bottom:4px">Account</h2>
+    <p style="color:var(--muted)">${USER?.email}</p></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn" onclick="openStripePortal()">View invoices &amp; receipts →</button>
+      <button class="btn btn-sm" onclick="showScreen('design')">← Back to designer</button>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="slbl">Account details</div>
+      <div style="font-size:14px;margin-bottom:8px"><strong>Email:</strong> ${USER?.email}</div>
+      <div style="font-size:14px;margin-bottom:16px"><strong>Member since:</strong> ${USER?.created_at?new Date(USER.created_at).toLocaleDateString("en-AU",{month:"long",year:"numeric"}):"N/A"}</div>
+      <button class="btn btn-sm btn-w" onclick="signOut()">Sign out</button>
+    </div>
+    <div class="card">
+      <div class="slbl">Invoices &amp; downloads</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px">All your invoices, receipts and purchase history are managed through Stripe's secure customer portal.</p>
+      <button class="btn btn-primary btn-w" onclick="openStripePortal()">Open invoice portal →</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+async function openStripePortal(){
+  try{
+    const res=await fetch("/api/customer-portal",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({userEmail:USER?.email})});
+    const data=await res.json();
+    if(data.url)window.open(data.url,"_blank");
+    else alert("Could not open portal: "+JSON.stringify(data));
+  }catch(e){alert("Error: "+e.message);}
+}
+
+/* ═══════════════════════════════════════════════
+   AI LOGO GENERATION
+═══════════════════════════════════════════════ */
+async function generateLogo(){
+  if(!AI.name.trim())return;
+  AI.screen="generating";AI.err="";AI.step="Connecting";render();
+  const smap={modern:"clean minimalist geometric",classic:"traditional elegant serif",bold:"strong impactful thick",tech:"futuristic sharp digital",playful:"friendly rounded fun"};
+  const prompt=`Create a simple SVG logo:\nName: ${AI.name}${AI.tag?"\nTagline: "+AI.tag:""}\nIndustry: ${AI.ind||"general"}\nStyle: ${smap[AI.style]||"professional"}\nPrimary: ${AI.pc}\nSecondary: ${AI.sc}\n\nRULES: Output ONLY raw SVG. Start with <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">. End with </svg>. No markdown. No external fonts. Transparent background. Include name as text + simple icon. Under 600 tokens.`;
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),45000);
+  let res=null,lastErr="";
+  try{
+    for(const model of MODELS){
+      try{AI.step="Generating SVG";render();
+        res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json","x-api-key":window.ANTHROPIC_KEY||"","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:1000,messages:[{role:"user",content:prompt}]})});
+        if(res.ok)break;
+        const ej=await res.json().catch(()=>({}));lastErr=`${model}: ${res.status} ${ej?.error?.message||""}`;res=null;
+      }catch(e){if(e.name==="AbortError")throw e;lastErr=`${model}: ${e.message}`;}
+    }
+    clearTimeout(t);
+    if(!res)throw new Error("All models failed.\n"+lastErr);
+    AI.step="Processing";render();
+    const data=await res.json();
+    const txt=(data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("");
+    const svg=extractSvg(txt);
+    if(svg){LOGO={isSvg:true,svgCode:svg,imgSrc:null,slug:AI.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")};AI.screen="form";render();}
+    else{AI.errD=txt.slice(0,200);throw new Error("No valid SVG found.");}
+  }catch(e){clearTimeout(t);AI.err=e.name==="AbortError"?"Request timed out.":e.message;AI.screen="form";}
+  render();
+}
+
+function extractSvg(txt){
+  let m=txt.match(/<svg[\s\S]*<\/svg>/i);if(m)return m[0];
+  const c=txt.replace(/```[a-z]*\s*/gi,"").replace(/```\s*/g,"");
+  m=c.match(/<svg[\s\S]*<\/svg>/i);if(m)return m[0];
+  const si=txt.indexOf("<svg");if(si!==-1){const ei=txt.lastIndexOf("</svg>");if(ei>si)return txt.slice(si,ei+6);return txt.slice(si)+"</svg>";}
+  return null;
+}
+
+/* ═══════════════════════════════════════════════
+   UPLOAD / CROP / VECTORISE
+═══════════════════════════════════════════════ */
+async function getSrcForCrop(){
+  if(!UP.rawSvg)return UP.rawSrc;
+  const src=UP.rawSrc,vb=src.match(/viewBox=["']([^"']+)["']/);let vW=400,vH=200;
+  if(vb){const p=vb[1].trim().split(/[\s,]+/).map(Number);if(p.length===4&&p[2]&&p[3]){vW=p[2];vH=p[3];}}
+  const rW=800,rH=Math.round(rW*vH/vW),mod=src.replace(/<svg([^>]*)>/,(_,a)=>`<svg${a.replace(/\s*width=["'][^"']*["']/g,"").replace(/\s*height=["'][^"']*["']/g,"")} width="${rW}" height="${rH}">`);
+  return new Promise(res=>{const blob=new Blob([mod],{type:"image/svg+xml"}),url=URL.createObjectURL(blob);const img=new Image(rW,rH);img.onload=()=>{const c=document.createElement("canvas");c.width=rW;c.height=rH;c.getContext("2d").drawImage(img,0,0,rW,rH);URL.revokeObjectURL(url);res(c.toDataURL("image/png"));};img.src=url;});
+}
+
+async function initCrop(){
+  const canvas=$("cropCanvas");if(!canvas)return;const ctx=canvas.getContext("2d"),src=await getSrcForCrop(),img=new Image();
+  img.onload=()=>{CS.img=img;const mW=Math.min(640,img.naturalWidth||800),mH=400,iw=img.naturalWidth||800,ih=img.naturalHeight||400,sc=Math.min(mW/iw,mH/ih,1);CS.cW=Math.round(iw*sc);CS.cH=Math.round(ih*sc);canvas.width=CS.cW;canvas.height=CS.cH;canvas.style.width=CS.cW+"px";canvas.style.height=CS.cH+"px";const p=.05;CS.crop={x:CS.cW*p,y:CS.cH*p,w:CS.cW*(1-p*2),h:CS.cH*(1-p*2)};drawCrop(canvas,ctx);bindCrop(canvas,ctx);};img.src=src;
+}
+
+function drawCrop(cv,ctx){
+  if(!CS.img)return;const{cW,cH,crop:cr}=CS;ctx.clearRect(0,0,cW,cH);ctx.drawImage(CS.img,0,0,cW,cH);ctx.fillStyle="rgba(0,0,0,.52)";ctx.fillRect(0,0,cW,cH);
+  const iw=CS.img.naturalWidth||cW,ih=CS.img.naturalHeight||cH;ctx.clearRect(cr.x,cr.y,cr.w,cr.h);ctx.drawImage(CS.img,cr.x*iw/cW,cr.y*ih/cH,cr.w*iw/cW,cr.h*ih/cH,cr.x,cr.y,cr.w,cr.h);
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.strokeRect(cr.x+1,cr.y+1,cr.w-2,cr.h-2);
+  ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=1;[1/3,2/3].forEach(t=>{ctx.beginPath();ctx.moveTo(cr.x+cr.w*t,cr.y);ctx.lineTo(cr.x+cr.w*t,cr.y+cr.h);ctx.moveTo(cr.x,cr.y+cr.h*t);ctx.lineTo(cr.x+cr.w,cr.y+cr.h*t);ctx.stroke();});
+  [{cx:cr.x,cy:cr.y},{cx:cr.x+cr.w/2,cy:cr.y},{cx:cr.x+cr.w,cy:cr.y},{cx:cr.x+cr.w,cy:cr.y+cr.h/2},{cx:cr.x+cr.w,cy:cr.y+cr.h},{cx:cr.x+cr.w/2,cy:cr.y+cr.h},{cx:cr.x,cy:cr.y+cr.h},{cx:cr.x,cy:cr.y+cr.h/2}].forEach(h=>{ctx.fillStyle="#fff";ctx.fillRect(h.cx-5,h.cy-5,10,10);ctx.strokeStyle="#2563eb";ctx.lineWidth=1.5;ctx.strokeRect(h.cx-5,h.cy-5,10,10);});
+}
+
+function bindCrop(cv,ctx){cv.addEventListener("mousedown",e=>cDown(e,cv,ctx));cv.addEventListener("touchstart",e=>cDown(e,cv,ctx),{passive:false});}
+function cDown(e,cv,ctx){
+  e.preventDefault();const gp=e=>{const r=cv.getBoundingClientRect(),t=e.touches&&e.touches[0];return{x:(t?t.clientX:e.clientX)-r.left,y:(t?t.clientY:e.clientY)-r.top};};
+  const{x:mx,y:my}=gp(e),cr=CS.crop;
+  const hs=[{id:"nw",cx:cr.x,cy:cr.y},{id:"n",cx:cr.x+cr.w/2,cy:cr.y},{id:"ne",cx:cr.x+cr.w,cy:cr.y},{id:"e",cx:cr.x+cr.w,cy:cr.y+cr.h/2},{id:"se",cx:cr.x+cr.w,cy:cr.y+cr.h},{id:"s",cx:cr.x+cr.w/2,cy:cr.y+cr.h},{id:"sw",cx:cr.x,cy:cr.y+cr.h},{id:"w",cx:cr.x,cy:cr.y+cr.h/2}];
+  const h=hs.find(h=>Math.abs(mx-h.cx)<9&&Math.abs(my-h.cy)<9);
+  CS.drag=h?{t:"h",hid:h.id,sx:mx,sy:my,sc:{...cr}}:mx>cr.x&&mx<cr.x+cr.w&&my>cr.y&&my<cr.y+cr.h?{t:"m",sx:mx,sy:my,sc:{...cr}}:{t:"n",sx:mx,sy:my};
+  if(CS.drag.t==="n")CS.crop={x:mx,y:my,w:0,h:0};
+  const clamp=()=>{const c=CS.crop;c.w=Math.max(10,c.w);c.h=Math.max(10,c.h);c.x=Math.max(0,Math.min(CS.cW-c.w,c.x));c.y=Math.max(0,Math.min(CS.cH-c.h,c.y));c.w=Math.min(CS.cW-c.x,c.w);c.h=Math.min(CS.cH-c.y,c.h);};
+  const mv=e2=>{if(!CS.drag)return;e2.preventDefault();const{x,y}=gp(e2),dx=x-CS.drag.sx,dy=y-CS.drag.sy,c=CS.crop,s=CS.drag.sc||{};
+    if(CS.drag.t==="m"){c.x=s.x+dx;c.y=s.y+dy;}
+    else if(CS.drag.t==="h"){const hid=CS.drag.hid;if(hid==="nw"){c.x=s.x+dx;c.y=s.y+dy;c.w=s.w-dx;c.h=s.h-dy;}else if(hid==="ne"){c.y=s.y+dy;c.w=s.w+dx;c.h=s.h-dy;}else if(hid==="sw"){c.x=s.x+dx;c.w=s.w-dx;c.h=s.h+dy;}else if(hid==="se"){c.w=s.w+dx;c.h=s.h+dy;}else if(hid==="n"){c.y=s.y+dy;c.h=s.h-dy;}else if(hid==="s"){c.h=s.h+dy;}else if(hid==="e"){c.w=s.w+dx;}else if(hid==="w"){c.x=s.x+dx;c.w=s.w-dx;}if(CS.asp!==null){["n","s"].includes(hid)?c.w=c.h*CS.asp:c.h=c.w/CS.asp;}}
+    else{c.x=Math.min(CS.drag.sx,x);c.y=Math.min(CS.drag.sy,y);c.w=Math.abs(x-CS.drag.sx);c.h=Math.abs(y-CS.drag.sy);if(CS.asp!==null)c.h=c.w/CS.asp;}
+    clamp();drawCrop(cv,ctx);};
+  const up=()=>{CS.drag=null;document.removeEventListener("mousemove",mv);document.removeEventListener("mouseup",up);document.removeEventListener("touchmove",mv);document.removeEventListener("touchend",up);};
+  document.addEventListener("mousemove",mv);document.addEventListener("mouseup",up);document.addEventListener("touchmove",mv,{passive:false});document.addEventListener("touchend",up);
+}
+
+function applyCrop(){
+  if(!CS.img)return;const cr=CS.crop,iw=CS.img.naturalWidth||CS.cW,ih=CS.img.naturalHeight||CS.cH;
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(cr.w*iw/CS.cW));c.height=Math.max(1,Math.round(cr.h*ih/CS.cH));
+  c.getContext("2d").drawImage(CS.img,cr.x*iw/CS.cW,cr.y*ih/CS.cH,cr.w*iw/CS.cW,cr.h*ih/CS.cH,0,0,c.width,c.height);
+  UP.imgSrc=c.toDataURL("image/png");UP.isSvg=false;doVectorize();
+}
+
+function skipCrop(){getSrcForCrop().then(src=>{UP.imgSrc=src;UP.isSvg=false;doVectorize();});}
+
+async function doVectorize(){
+  UP.screen="vectorizing";render();
+  try{
+    if(typeof ImageTracer==="undefined")throw new Error("ImageTracer not loaded");
+    const t=TQ[UP.tq]||TQ.balanced;
+    const opts={numberofcolors:t.c,colorsampling:2,blurradius:t.b,strokewidth:0,linefilter:false,scale:1,roundcoords:1,pathomit:t.o,ltres:t.lt,qtres:t.qt,rightangleenhance:true,viewbox:true};
+    const resized=await new Promise(res=>{const img=new Image();img.onload=()=>{const mP=900,w=img.naturalWidth,h=img.naturalHeight,sc=Math.min(1,mP/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/png"));};img.src=UP.imgSrc;});
+    function normSvg(s){if(!s.includes("viewBox")){const w=s.match(/width="([\d.]+)"/),h=s.match(/height="([\d.]+)"/);if(w&&h)return s.replace("<svg",`<svg viewBox="0 0 ${w[1]} ${h[1]}"`);}return s;}
+    const svg=await new Promise((resolve,reject)=>{try{ImageTracer.imageToSVG(resized,s=>resolve(normSvg(s)),opts);}catch(e){reject(e);}});
+    UP.vecSvg=svg;UP.vecKB=Math.round(new TextEncoder().encode(svg).length/1024);
+  }catch(e){UP.vecErr=e.message||"Tracing failed.";}
+  UP.screen="compare";render();
+}
+
+function useVec(){LOGO={isSvg:true,svgCode:UP.vecSvg,imgSrc:null,slug:UP.slug};UP.screen="done";render();}
+function keepPng(){LOGO={isSvg:false,svgCode:null,imgSrc:UP.imgSrc,slug:UP.slug};UP.screen="done";render();}
+
+function loadFile(file){
+  if(!file)return;UP.slug=(file.name||"logo").replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"-")||"logo";
+  const isSvg=file.type==="image/svg+xml"||file.name.endsWith(".svg");
+  const reader=new FileReader();reader.onload=e=>{UP.rawSrc=e.target.result;UP.rawSvg=isSvg;CS.asp=null;UP.screen="crop";render();};
+  isSvg?reader.readAsText(file):reader.readAsDataURL(file);
+}
+
+/* ═══════════════════════════════════════════════
+   DOWNLOADS
+═══════════════════════════════════════════════ */
+function getExportSrc(){if(LOGO.isSvg){const b=new Blob([LOGO.svgCode],{type:"image/svg+xml"});return{url:URL.createObjectURL(b),rev:true};}return{url:LOGO.imgSrc,rev:false};}
+
+async function renderFmt(fmt){
+  return new Promise((resolve,reject)=>{
+    const{url,rev}=getExportSrc(),w=fmt.w,h=fmt.h,c=document.createElement("canvas");c.width=w;c.height=h;const ctx=c.getContext("2d");
+    const img=new Image();img.onload=()=>{
+      if(fmt.bg){ctx.fillStyle=fmt.bg;ctx.fillRect(0,0,w,h);}
+      const pad=fmt.pad||.12,aW=w*(1-pad*2),aH=h*(1-pad*2),base=Math.min(aW/img.naturalWidth,aH/img.naturalHeight),lW=img.naturalWidth*base,lH=img.naturalHeight*base;
+      ctx.drawImage(img,(w-lW)/2,(h-lH)/2,lW,lH);if(rev)URL.revokeObjectURL(url);resolve(c);
+    };img.onerror=e=>{if(rev)URL.revokeObjectURL(url);reject(e);};img.crossOrigin="anonymous";img.src=url;
+  });
+}
+
+function dlBlob(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+async function dlOne(fmtId){
+  const fmt=ALL_FMTS.find(f=>f.id===fmtId);if(!fmt)return;
+  DL_STATE[fmtId]="loading";render();
+  try{const slug=LOGO.slug||"logo";
+    if(fmt.isSvgFmt&&LOGO.isSvg){const b=new Blob([LOGO.svgCode],{type:"image/svg+xml"});dlBlob(URL.createObjectURL(b),`${slug}-logo.svg`);}
+    else if(!fmt.isSvgFmt){const c=await renderFmt(fmt);const mime=fmt.ext==="jpg"?"image/jpeg":"image/png";await new Promise(r=>{c.toBlob(b=>{dlBlob(URL.createObjectURL(b),`${slug}-${fmtId}.${fmt.ext}`);r();},mime,.95)});}
+    DL_STATE[fmtId]="done";
+  }catch(e){console.error(e);DL_STATE[fmtId]="idle";}render();
+}
+
+async function downloadAll(){
+  const approved=ALL_FMTS.filter(f=>APPROVALS[f.id]==="approved");
+  for(const f of approved){await dlOne(f.id);await sl(150);}
+}
+
+/* ═══════════════════════════════════════════════
+   EVENT BINDING
+═══════════════════════════════════════════════ */
+document.addEventListener("paste",e=>{
+  if(SCREEN!=="design"||DTAB!=="upload"||UP.screen!=="upload")return;
+  const items=e.clipboardData&&e.clipboardData.items;
+  if(items)for(let i=0;i<items.length;i++)if(items[i].type.startsWith("image/")){loadFile(items[i].getAsFile());break;}
+});
+
+function bind(){
+  const on=(id,ev,fn)=>{const e=$(id);if(e)e.addEventListener(ev,fn)};
+  // AI form
+  on("genBtn","click",generateLogo);
+  ["aname","atag","aind"].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener("input",()=>{AI[{aname:"name",atag:"tag",aind:"ind"}[id]]=el.value;if(id==="aname"&&$("genBtn"))$("genBtn").disabled=!el.value.trim();});});
+  on("apc","change",e=>AI.pc=e.target.value);on("asc","change",e=>AI.sc=e.target.value);
+  document.querySelectorAll("[data-sty]").forEach(btn=>btn.addEventListener("click",()=>{AI.style=btn.dataset.sty;document.querySelectorAll("[data-sty]").forEach(b=>b.classList.toggle("on",b.dataset.sty===AI.style));}));
+  // Template
+  const tn=$(("tname")),tt=$("ttag");
+  if(tn){tn.value=TPL.name;tn.addEventListener("input",()=>{TPL.name=tn.value;refreshTPL();});}
+  if(tt){tt.value=TPL.tag;tt.addEventListener("input",()=>{TPL.tag=tt.value;refreshTPL();});}
+  document.querySelectorAll("[data-ico]").forEach(btn=>btn.addEventListener("click",()=>{TPL.icon=btn.dataset.ico;document.querySelectorAll("[data-ico]").forEach(b=>b.classList.toggle("on",b.dataset.ico===TPL.icon));refreshTPL();}));
+  document.querySelectorAll("[data-lay]").forEach(btn=>btn.addEventListener("click",()=>{TPL.lay=btn.dataset.lay;document.querySelectorAll("[data-lay]").forEach(b=>b.classList.toggle("on",b.dataset.lay===TPL.lay));refreshTPL();}));
+  document.querySelectorAll("[data-fnt]").forEach(btn=>btn.addEventListener("click",()=>{TPL.font=btn.dataset.fnt;document.querySelectorAll("[data-fnt]").forEach(b=>b.classList.toggle("on",b.dataset.fnt===TPL.font));refreshTPL();}));
+  document.querySelectorAll("[data-sz]").forEach(btn=>btn.addEventListener("click",()=>{TPL.sz=btn.dataset.sz;document.querySelectorAll("[data-sz]").forEach(b=>b.classList.toggle("on",b.dataset.sz===TPL.sz));refreshTPL();}));
+  ["tc1","tc2","tc3"].forEach(id=>{const el=$(id);if(el)el.addEventListener("input",e=>{TPL[id.replace("t","")]=e.target.value;refreshTPL();});});
+  // Upload
+  const dz=$("dz"),fi=$("fi");
+  if(dz&&fi){on("browseBtn","click",e=>{e.stopPropagation();fi.click();});on("pasteBtn","click",async()=>{try{const items=await navigator.clipboard.read();for(const item of items){const t=item.types.find(t=>t.startsWith("image/"));if(t){loadFile(await item.getType(t));return;}}}catch(e){alert("Clipboard blocked. Use Ctrl+V or browse.");}});fi.addEventListener("change",()=>{if(fi.files[0])loadFile(fi.files[0]);});dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag");});dz.addEventListener("dragleave",()=>dz.classList.remove("drag"));dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("drag");if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0]);});}
+  on("applyCrop","click",applyCrop);on("skipCrop","click",skipCrop);
+  on("rCrop","click",()=>{const p=.05;CS.crop={x:CS.cW*p,y:CS.cH*p,w:CS.cW*(1-p*2),h:CS.cH*(1-p*2)};const cv=$("cropCanvas");if(cv)drawCrop(cv,cv.getContext("2d"));});
+  document.querySelectorAll("[data-asp]").forEach(btn=>btn.addEventListener("click",()=>{CS.asp=ASPECTS[parseInt(btn.dataset.asp)].v;render();setTimeout(initCrop,50);}));
+  document.querySelectorAll("[data-qual]").forEach(btn=>btn.addEventListener("click",()=>{UP.tq=btn.dataset.qual;document.querySelectorAll("[data-qual]").forEach(b=>b.classList.toggle("on",b.dataset.qual===UP.tq));}));
+  on("rTrace","click",doVectorize);on("useVec","click",useVec);on("keepPng","click",keepPng);on("bCrop","click",()=>{UP.screen="crop";render();});
+  // Auth header
+  const lb=$("loginBtn");if(lb){lb.style.display=USER?"none":"block";}
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Logo Creator</title>
+<style>
+:root{
+  --bg:#f5f4f0;--surface:#fff;--border:#e2e0d9;--border2:#c8c5bc;
+  --text:#1a1917;--muted:#6b6866;--muted2:#9b9895;
+  --blue:#2563eb;--blue-lt:#eff6ff;--blue-dk:#1d4ed8;
+  --green:#15803d;--green-lt:#f0fdf4;--green-md:#22c55e;
+  --red:#dc2626;--red-lt:#fef2f2;--red-md:#f87171;
+  --amber:#b45309;--amber-lt:#fefce8;
+  --r:12px;--rs:8px;
+  --shadow:0 1px 4px rgba(0,0,0,.07),0 2px 8px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
+.page{max-width:1080px;margin:0 auto;padding:2rem 1.25rem 6rem}
+.page-hdr{margin-bottom:1.5rem}
+.page-hdr h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.page-hdr p{font-size:15px;color:var(--muted)}
+/* Phase bar */
+.phase-bar{display:flex;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:5px;margin-bottom:2rem;box-shadow:var(--shadow)}
+.ph{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border-radius:100px;font-size:13px;font-weight:500;color:var(--muted);transition:all .2s;white-space:nowrap}
+.ph.active{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.ph.done{color:var(--green)}
+.ph-num{width:20px;height:20px;border-radius:50%;background:var(--border);color:var(--muted);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ph.active .ph-num{background:rgba(255,255,255,.25);color:#fff}
+.ph.done .ph-num{background:var(--green-lt);color:var(--green)}
+/* Cards & forms */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.5rem;box-shadow:var(--shadow)}
+.fl{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.fi{width:100%;padding:11px 13px;border:1px solid var(--border2);border-radius:var(--rs);font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);transition:border-color .15s}
+.fi:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+textarea.fi{resize:vertical;min-height:78px}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f16{margin-bottom:16px}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--rs);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;cursor:pointer;transition:all .15s;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-p{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn-p:hover:not(:disabled){background:var(--blue-dk)}
+.btn-g{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-g:hover{background:#166534}
+.btn-sm{padding:6px 11px;font-size:12px}
+.btn-xs{padding:4px 9px;font-size:11px}
+.btn-w{width:100%;justify-content:center}
+.big-btn{width:100%;padding:16px;border-radius:var(--rs);background:var(--blue);color:#fff;border:none;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.big-btn:hover:not(:disabled){background:var(--blue-dk);transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.big-btn:disabled{opacity:.45;cursor:not-allowed}
+/* Colours */
+.cpick{width:42px;height:42px;border:1.5px solid var(--border2);border-radius:var(--rs);cursor:pointer;padding:2px;background:var(--surface)}
+.crow{display:flex;gap:20px;flex-wrap:wrap}
+.cf{display:flex;align-items:center;gap:10px}
+.chex{font-size:12px;font-family:monospace;color:var(--muted);margin-top:2px}
+/* Gallery */
+.gallery-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:12px;flex-wrap:wrap}
+.gallery-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.5rem}
+.lcard{border:2px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .2s;position:relative;background:var(--surface)}
+.lcard:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.lcard.sl{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.lcard .pbadge{position:absolute;top:8px;right:8px;background:var(--blue);color:#fff;font-size:10px;font-weight:700;width:22px;height:22px;border-radius:50%;display:none;align-items:center;justify-content:center;z-index:2}
+.lcard.sl .pbadge{display:flex}
+.lthumb{background-image:repeating-conic-gradient(#e8e8e8 0% 25%,#fff 0% 50%);background-size:16px 16px;display:flex;align-items:center;justify-content:center;padding:14px;min-height:130px;position:relative}
+.lthumb svg{max-width:100%;max-height:110px}
+.lfooter{padding:8px 10px;border-top:1px solid var(--border);background:var(--bg)}
+.lsn{font-size:11px;font-weight:600;color:var(--muted)}
+.lsd{font-size:10px;color:var(--muted2)}
+.lsbtn{font-size:10px;color:var(--blue);font-weight:600;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;margin-top:2px}
+.sl-bar{background:var(--blue-lt);border:1px solid #bfdbfe;border-radius:var(--rs);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px}
+/* Loading */
+.spin{display:inline-block;width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shimmer{position:relative;overflow:hidden;background:var(--bg)}
+.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(37,99,235,.07),transparent);animation:sh 1.4s infinite}
+@keyframes sh{0%{transform:translateX(-100%)}100%{transform:translateX(200%)}}
+/* Annotation */
+.annot-layout{display:grid;grid-template-columns:1fr 320px;gap:1.25rem;align-items:start}
+.annot-wrap{position:relative;display:inline-block;border-radius:var(--rs);overflow:hidden;border:2px solid var(--border);cursor:crosshair;max-width:100%}
+#annotCanvas{position:absolute;top:0;left:0;display:block}
+#logoImg{display:block;max-width:100%;height:auto}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.tbtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--rs);border:1.5px solid var(--border2);cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;transition:all .15s;background:var(--surface)}
+.tbtn.approve{border-color:#22c55e;color:var(--green)}
+.tbtn.approve.on{background:#22c55e;color:#fff}
+.tbtn.change{border-color:#f87171;color:var(--red)}
+.tbtn.change.on{background:#f87171;color:#fff}
+.aitem{border-radius:var(--rs);padding:9px 11px;border:1px solid var(--border);font-size:12px;display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}
+.aitem.approve{border-color:#bbf7d0;background:#f0fdf4}
+.aitem.change{border-color:#fecaca;background:#fef2f2}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:2px}
+.adot.approve{background:var(--green-md)}
+.adot.change{background:var(--red-md)}
+.aty{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.aty.approve{color:var(--green)}
+.aty.change{color:var(--red)}
+.anote{width:100%;border:none;background:transparent;font-family:inherit;font-size:12px;color:var(--text);padding:0;margin-top:3px;border-bottom:1px dashed var(--border2)}
+.anote:focus{outline:none;border-color:var(--blue)}
+.adel{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:15px;flex-shrink:0;line-height:1;margin-left:auto}
+.adel:hover{color:var(--red)}
+.ihistory{border-top:1px solid var(--border);margin-top:1rem;padding-top:12px}
+.irow{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.ithumb{width:60px;height:36px;border-radius:5px;overflow:hidden;border:1px solid var(--border);background-image:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%);background-size:10px 10px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ithumb svg{max-width:100%;max-height:100%}
+.imeta{font-size:12px;color:var(--muted)}
+.imeta strong{display:block;color:var(--text)}
+.prev-mini{border-radius:6px;overflow:hidden;background-image:repeating-conic-gradient(#e5e7eb 0% 25%,#fff 0% 50%);background-size:12px 12px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:80px}
+.prev-mini svg{max-width:100%;max-height:80px}
+.alert{padding:12px 16px;border-radius:var(--rs);font-size:13px;margin-bottom:12px}
+.alert-err{background:var(--red-lt);border:1px solid #fecaca;color:var(--red)}
+.alert-warn{background:var(--amber-lt);border:1px solid #fde68a;color:var(--amber)}
+.alert-info{background:var(--blue-lt);border:1px solid #bfdbfe;color:var(--blue-dk)}
+.alert-green{background:var(--green-lt);border:1px solid #bbf7d0;color:var(--green)}
+@media(max-width:760px){.gallery-grid{grid-template-columns:repeat(3,1fr)}.annot-layout{grid-template-columns:1fr}.gr2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="page-hdr">
+  <h1>AI Logo Creator</h1>
+  <p>10 unique concepts · annotate feedback · AI refines until perfect</p>
+</div>
+<div id="phaseBar"></div>
+<div id="root"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   API — calls our Netlify proxy function
+   NOT the Anthropic API directly (that causes CORS errors)
+═══════════════════════════════════════════ */
+const API_ENDPOINT = "/api/generate-logo";
+
+async function callAPI(prompt, maxTokens = 2000) {
+  try {
+    const res = await fetch(API_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, maxTokens }),
+    });
+    const data = await res.json();
+    if (!res.ok) return { txt: null, err: data.error || `HTTP ${res.status}` };
+    return { txt: data.text, err: null };
+  } catch (e) {
+    return { txt: null, err: e.message };
+  }
+}
+
+/* ═══════════════════════════════════════════
+   LOGO STYLE DEFINITIONS — 10 distinct directions
+═══════════════════════════════════════════ */
+const STYLES = [
+  { id: "wordmark",  n: "Wordmark",    d: "Bold typography only",     p: "WORDMARK — pure typography, no icon. Make the lettering expressive with weight variation or a clever typographic detail that reflects the brand." },
+  { id: "lettermk",  n: "Lettermark",  d: "Stylised initials mark",   p: "LETTERMARK — bold geometric monogram of the key initials as the primary mark. Full business name in smaller clean text beside or below the mark." },
+  { id: "hz",        n: "Icon + Name", d: "Icon left, name right",    p: "HORIZONTAL — distinctive icon on the LEFT (40% of width), business name on the RIGHT aligned to the icon centre. Tagline below name if provided. Single recognisable icon path." },
+  { id: "stacked",   n: "Stacked",     d: "Icon above, name below",   p: "STACKED — icon centred at TOP (substantial, ~60px tall), business name centred below, tagline centred below name. Generous spacing between each element." },
+  { id: "badge",     n: "Badge",       d: "Emblem or seal style",     p: "BADGE/EMBLEM — entire design contained inside a circle or shield filled with the primary colour. Icon and text placed inside in white or secondary colour. Official seal look." },
+  { id: "minimal",   n: "Minimal",     d: "Ultra clean, outlines",    p: "ULTRA-MINIMAL — thin strokes only (stroke-width 1 to 1.5), outline style, no fills. Maximum white space. Capture the brand in as few lines as possible." },
+  { id: "geometric", n: "Geometric",   d: "Bold shapes, sharp angles", p: "GEOMETRIC — built entirely from triangles, circles, rectangles, or hexagons with bold fills. The geometry itself is the icon. Architectural and structural feeling." },
+  { id: "organic",   n: "Organic",     d: "Flowing, natural curves",  p: "ORGANIC — flowing curved paths, natural shapes, no sharp corners. Refined but feels warm and hand-crafted. Ideal for food, wellness, nature, artisan brands." },
+  { id: "impact",    n: "Bold Impact", d: "Thick, commanding",        p: "BOLD/IMPACT — heavy thick strokes (stroke-width 3 or more), strong dark fills, high contrast. Everything feels powerful. Large icon, heavy typography, no thin lines." },
+  { id: "luxury",    n: "Luxury",      d: "Refined, premium feel",    p: "LUXURY/PREMIUM — ultra refined, fine delicate lines, elegant proportions. Think high-end fashion or jewellery. Sophisticated, restrained, uses space deliberately." },
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let PHASE = 1;
+let BRIEF = { name: "", tag: "", ind: "", desc: "", pc: "#2563eb", sc: "#1e293b" };
+let LOGOS = new Array(10).fill(null);
+let GSTATE = new Array(10).fill("idle");
+let SHORTLIST = [];
+let ACTIVE = -1;
+let CURRENT_SVG = null;
+let ANNOTS = [];
+let ITERS = [];
+let ANNO_MODE = "approve";
+let DRAWING = null;
+let AC = null, AW = 0, AH = 0;
+let REFINING = false;
+let ERR = "";
+let AID = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const sl = ms => new Promise(r => setTimeout(r, ms));
+
+/* ═══════════════════════════════════════════
+   PROMPT BUILDERS
+═══════════════════════════════════════════ */
+function mkPrompt(i) {
+  const st = STYLES[i];
+  return `You are an expert SVG logo designer. Create ONE professional logo.
+
+BUSINESS BRIEF:
+Name: ${BRIEF.name}
+${BRIEF.tag ? `Tagline: ${BRIEF.tag}` : "No tagline — name only"}
+Industry: ${BRIEF.ind || "general business"}
+Client notes: ${BRIEF.desc || "none provided"}
+
+STYLE DIRECTION: ${st.n}
+${st.p}
+
+COLOURS: Primary ${BRIEF.pc} · Secondary ${BRIEF.sc}
+
+STRICT SVG RULES (follow exactly):
+1. Return ONLY the raw SVG — no markdown, no code fences, no explanation
+2. Opening tag must be: <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" width="400" height="200">
+3. NO background rectangle — keep it transparent
+4. Use ONLY these colours: ${BRIEF.pc} (primary) and ${BRIEF.sc} (secondary). White #ffffff allowed inside filled shapes
+5. font-family="'Helvetica Neue',Arial,sans-serif" on all text — no external fonts ever
+6. Business name text EXACTLY as given: "${BRIEF.name}"
+7. All elements must stay within the 400×200 viewBox with minimum 12px padding on all sides
+8. No clipPath, mask, use, symbol, or foreignObject elements
+9. Icon must use original path data — no images, no gradients
+
+Make it look like a real professional brand logo. Output the SVG now:`;
+}
+
+function mkRefinePrompt() {
+  const app = ANNOTS.filter(a => a.t === "approve");
+  const chg = ANNOTS.filter(a => a.t === "change");
+  const pos = p => {
+    const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
+    const h = cx < .35 ? "left" : cx > .65 ? "right" : "centre";
+    const v = cy < .35 ? "top" : cy > .65 ? "bottom" : "middle";
+    return `${v}-${h} area`;
+  };
+  return `You are refining an SVG logo based on detailed user feedback. This is refinement iteration #${ITERS.length + 1}.
+
+BUSINESS: ${BRIEF.name} | Industry: ${BRIEF.ind || "general"} | Primary: ${BRIEF.pc} | Secondary: ${BRIEF.sc}
+
+USER ANNOTATIONS:
+
+${app.length > 0 ? `KEEP THESE AREAS (user approves — preserve faithfully):
+${app.map(a => `- ${pos(a.pct)}${a.note ? `: "${a.note}"` : " — user likes this, keep as-is"}`).join("\n")}` : "No specific approvals — open to refinement throughout"}
+
+${chg.length > 0 ? `CHANGE THESE AREAS (user wants improvement):
+${chg.map(a => `- ${pos(a.pct)}${a.note ? `: "${a.note}"` : " — user wants this improved or redesigned"}`).join("\n")}` : "No specific change requests — general polish"}
+
+CURRENT LOGO SVG (your starting point):
+${CURRENT_SVG}
+
+REFINEMENT INSTRUCTIONS:
+- Faithfully preserve every element in the approved areas
+- Redesign the change areas according to the feedback notes
+- Keep the business name exactly: "${BRIEF.name}"
+${BRIEF.tag ? `- Keep the tagline exactly: "${BRIEF.tag}"` : ""}
+- Maintain the same colour scheme: ${BRIEF.pc} and ${BRIEF.sc}
+- Same SVG rules apply: viewBox 0 0 400 200, width 400, height 200, transparent background, no external fonts
+
+Return ONLY the improved SVG — no explanation, no markdown:`;
+}
+
+/* ═══════════════════════════════════════════
+   SVG EXTRACTION & CLEANUP
+═══════════════════════════════════════════ */
+function xsvg(txt) {
+  if (!txt) return null;
+  let m = txt.match(/<svg[\s\S]*?<\/svg>/i);
+  if (m) return fix(m[0]);
+  const c = txt.replace(/```[a-z]*\s*/gi, "").replace(/```\s*/g, "");
+  m = c.match(/<svg[\s\S]*?<\/svg>/i);
+  if (m) return fix(m[0]);
+  const si = txt.indexOf("<svg");
+  if (si !== -1) {
+    const ei = txt.lastIndexOf("</svg>");
+    return fix(ei > si ? txt.slice(si, ei + 6) : txt.slice(si) + "</svg>");
+  }
+  return null;
+}
+
+function fix(s) {
+  if (!s.includes("viewBox")) {
+    const w = s.match(/width="([\d.]+)"/), h = s.match(/height="([\d.]+)"/);
+    if (w && h) s = s.replace("<svg", `<svg viewBox="0 0 ${w[1]} ${h[1]}"`);
+  }
+  if (!s.match(/\bwidth=["']\d/)) s = s.replace("<svg", `<svg width="400"`);
+  if (!s.match(/\bheight=["']\d/)) s = s.replace("<svg", `<svg height="200"`);
+  return s;
+}
+
+/* ═══════════════════════════════════════════
+   GENERATION — all 10 in parallel
+═══════════════════════════════════════════ */
+async function generate() {
+  if (!BRIEF.name.trim()) return;
+  PHASE = 2;
+  LOGOS = new Array(10).fill(null);
+  GSTATE = new Array(10).fill("loading");
+  SHORTLIST = [];
+  ERR = "";
+  render();
+
+  // All 10 fire at the same time
+  await Promise.allSettled(
+    STYLES.map(async (_, i) => {
+      const { txt, err } = await callAPI(mkPrompt(i), 1800);
+      if (err || !txt) {
+        GSTATE[i] = "error"; LOGOS[i] = null;
+      } else {
+        const s = xsvg(txt);
+        GSTATE[i] = s ? "done" : "error";
+        LOGOS[i] = s || null;
+      }
+      render(); // update UI as each one finishes
+    })
+  );
+  render();
+}
+
+async function regenOne(i) {
+  GSTATE[i] = "loading"; LOGOS[i] = null; render();
+  const { txt, err } = await callAPI(mkPrompt(i), 1800);
+  if (!err && txt) {
+    const s = xsvg(txt);
+    GSTATE[i] = s ? "done" : "error";
+    LOGOS[i] = s || null;
+  } else {
+    GSTATE[i] = "error";
+  }
+  render();
+}
+
+async function regenAll() {
+  LOGOS = new Array(10).fill(null);
+  GSTATE = new Array(10).fill("loading");
+  SHORTLIST = [];
+  render();
+  await Promise.allSettled(
+    STYLES.map(async (_, i) => {
+      const { txt, err } = await callAPI(mkPrompt(i), 1800);
+      if (err || !txt) { GSTATE[i] = "error"; LOGOS[i] = null; }
+      else { const s = xsvg(txt); GSTATE[i] = s ? "done" : "error"; LOGOS[i] = s || null; }
+      render();
+    })
+  );
+  render();
+}
+
+/* ═══════════════════════════════════════════
+   REFINEMENT
+═══════════════════════════════════════════ */
+async function refine() {
+  if (!CURRENT_SVG || !ANNOTS.length) return;
+  REFINING = true; ERR = ""; render();
+  ITERS.push({ svg: CURRENT_SVG, annots: [...ANNOTS] });
+  const { txt, err } = await callAPI(mkRefinePrompt(), 2200);
+  REFINING = false;
+  if (err || !txt) { ERR = "Refinement failed: " + (err || "no response"); render(); return; }
+  const s = xsvg(txt);
+  if (!s) { ERR = "AI response didn't contain a valid SVG. Please try again."; render(); return; }
+  CURRENT_SVG = s; ANNOTS = []; ERR = "";
+  render();
+}
+
+/* ═══════════════════════════════════════════
+   GALLERY ACTIONS
+═══════════════════════════════════════════ */
+function togSL(i) {
+  const idx = SHORTLIST.indexOf(i);
+  if (idx !== -1) { SHORTLIST.splice(idx, 1); }
+  else { if (SHORTLIST.length >= 3) SHORTLIST.shift(); SHORTLIST.push(i); }
+  render();
+}
+
+function goAnnotate() {
+  if (!SHORTLIST.length) return;
+  ACTIVE = SHORTLIST[0];
+  CURRENT_SVG = LOGOS[ACTIVE];
+  ANNOTS = []; ITERS = [];
+  PHASE = 3;
+  render();
+}
+
+/* ═══════════════════════════════════════════
+   PROCEED TO MAIN APP
+═══════════════════════════════════════════ */
+function proceed() {
+  const slug = (BRIEF.name || "logo").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  if (typeof window.receiveAILogo === "function") {
+    window.receiveAILogo(CURRENT_SVG, slug); return;
+  }
+  if (window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: "logo-ready", svg: CURRENT_SVG, slug }, "*"); return;
+  }
+  sessionStorage.setItem("ai_logo_svg", CURRENT_SVG);
+  sessionStorage.setItem("ai_logo_slug", slug);
+  alert("Logo saved! This will proceed to the format approval screen in the full app.");
+}
+
+/* ═══════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════ */
+function render() {
+  // Phase bar
+  const pb = $("phaseBar");
+  if (pb) {
+    const labels = ["Brief", "10 Concepts", "Annotate & Refine"];
+    pb.innerHTML = `<div class="phase-bar">${labels.map((l, i) => `
+      <div class="ph${PHASE === i + 1 ? " active" : PHASE > i + 1 ? " done" : ""}">
+        <div class="ph-num">${PHASE > i + 1
+          ? `<svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5l2 2.5L8 2.5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`
+          : i + 1}</div>
+        ${l}
+      </div>`).join("")}</div>`;
+  }
+
+  const root = $("root");
+  if (PHASE === 1) root.innerHTML = rBrief();
+  else if (PHASE === 2) root.innerHTML = rGallery();
+  else root.innerHTML = rAnnotate();
+
+  bind();
+  if (PHASE === 3) setTimeout(initAC, 80);
+}
+
+/* ── PHASE 1: BRIEF ── */
+function rBrief() {
+  return `<div class="card">
+  <div style="font-size:18px;font-weight:700;margin-bottom:4px">Tell us about your business</div>
+  <div style="font-size:14px;color:var(--muted);margin-bottom:1.5rem">We'll generate 10 unique logo concepts across every style direction simultaneously</div>
+
+  <div class="gr2 f16">
+    <div><label class="fl">Business name *</label>
+      <input class="fi" id="bn" type="text" value="${esc(BRIEF.name)}" placeholder="e.g. Rays Bakery" maxlength="40"/></div>
+    <div><label class="fl">Tagline <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input class="fi" id="bt" type="text" value="${esc(BRIEF.tag)}" placeholder="e.g. Fresh &amp; Bang on Money" maxlength="60"/></div>
+  </div>
+
+  <div class="f16">
+    <label class="fl">Industry / what you do</label>
+    <input class="fi" id="bi" type="text" value="${esc(BRIEF.ind)}" placeholder="e.g. Artisan bakery, Law firm, Tech startup, Plumber, Florist..."/>
+  </div>
+
+  <div class="f16">
+    <label class="fl">Describe your ideal logo <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional but really helps)</span></label>
+    <textarea class="fi" id="bd" placeholder="e.g. Something warm with a bread or wheat motif. Earthy tones. Modern but approachable. Not too corporate.">${esc(BRIEF.desc)}</textarea>
+  </div>
+
+  <div class="f16">
+    <div style="font-size:14px;font-weight:700;margin-bottom:10px">Brand colours</div>
+    <div class="crow">
+      <div class="cf"><input type="color" class="cpick" id="bpc" value="${BRIEF.pc}"/>
+        <div><span style="font-size:13px;color:var(--muted)">Primary colour</span><div class="chex" id="pchex">${BRIEF.pc}</div></div></div>
+      <div class="cf"><input type="color" class="cpick" id="bsc" value="${BRIEF.sc}"/>
+        <div><span style="font-size:13px;color:var(--muted)">Secondary colour</span><div class="chex" id="schex">${BRIEF.sc}</div></div></div>
+    </div>
+  </div>
+
+  <div class="alert alert-info" style="margin-bottom:1.5rem">
+    <strong>How this works:</strong> We generate 10 logos across 10 different style directions all at once. You shortlist your favourites (1–3), pick one to refine, then draw directly on the logo to tell the AI exactly what you love and what you want changed. Iterate as many times as you need before proceeding to payment.
+  </div>
+
+  ${ERR ? `<div class="alert alert-err">${esc(ERR)}</div>` : ""}
+
+  <button class="big-btn" id="genBtn" ${!BRIEF.name.trim() ? "disabled" : ""}>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    Generate 10 logo concepts
+  </button>
+  <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">All 10 generate simultaneously · takes about 20–40 seconds</p>
+  </div>`;
+}
+
+/* ── PHASE 2: GALLERY ── */
+function rGallery() {
+  const done = GSTATE.filter(s => s === "done").length;
+  const allDone = GSTATE.every(s => s !== "loading");
+
+  return `<div>
+  <div class="gallery-hdr">
+    <div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px">${allDone ? `${done} of 10 concepts ready` : `Generating... ${done}/10 done`}</div>
+      <p style="font-size:14px;color:var(--muted)">${allDone ? "Shortlist 1–3 you like, then click Proceed" : "Logos appear as they generate — shortlist while they load"}</p>
+    </div>
+    ${allDone ? `<div style="display:flex;gap:8px">
+      <button class="btn" onclick="PHASE=1;render()">← Edit brief</button>
+      <button class="btn" onclick="regenAll()">↺ Generate 10 new</button>
+    </div>` : ""}
+  </div>
+
+  ${SHORTLIST.length > 0 ? `<div class="sl-bar">
+    <div>
+      <div style="font-size:14px;font-weight:600;color:var(--blue-dk)">${SHORTLIST.length} logo${SHORTLIST.length === 1 ? "" : "s"} shortlisted</div>
+      <div style="font-size:12px;color:var(--blue-dk);opacity:.8">Select up to 3 · then proceed to annotate and refine</div>
+    </div>
+    <button class="btn btn-p" onclick="goAnnotate()">Proceed with selection →</button>
+  </div>` : ""}
+
+  <div class="gallery-grid">
+    ${STYLES.map((st, i) => {
+      const s = GSTATE[i], svg = LOGOS[i];
+      const slIdx = SHORTLIST.indexOf(i);
+      const isSL = slIdx !== -1;
+      return `<div class="lcard${isSL ? " sl" : ""}" onclick="${svg ? `togSL(${i})` : ""}">
+        <div class="pbadge">${slIdx + 1}</div>
+        <div class="lthumb${s === "loading" ? " shimmer" : ""}">
+          ${s === "loading" ? `<div style="text-align:center"><div class="spin" style="margin:0 auto 6px"></div><div style="font-size:10px;color:var(--muted)">Generating...</div></div>` : ""}
+          ${s === "done" && svg ? svg : ""}
+          ${s === "error" ? `<div style="text-align:center;padding:10px">
+            <div style="font-size:18px;margin-bottom:4px;color:var(--muted2)">✗</div>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Failed</div>
+            <button class="btn btn-xs" onclick="event.stopPropagation();regenOne(${i})">Retry</button>
+          </div>` : ""}
+        </div>
+        <div class="lfooter">
+          <div class="lsn">${st.n}</div>
+          <div class="lsd">${st.d}</div>
+          ${svg ? `<button class="lsbtn" onclick="event.stopPropagation();togSL(${i})">${isSL ? "✓ Shortlisted — remove" : "Add to shortlist"}</button>` : ""}
+        </div>
+      </div>`;
+    }).join("")}
+  </div>
+
+  ${allDone && SHORTLIST.length === 0 ? `<div class="alert alert-info">Click any logo to shortlist it (up to 3). When you're ready click "Proceed with selection" to start the annotation and refinement process.</div>` : ""}
+  </div>`;
+}
+
+/* ── PHASE 3: ANNOTATE & REFINE ── */
+function rAnnotate() {
+  const app = ANNOTS.filter(a => a.t === "approve").length;
+  const chg = ANNOTS.filter(a => a.t === "change").length;
+  const svgSrc = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(CURRENT_SVG || "")}`;
+
+  return `<div>
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:4px">Annotate your logo</div>
+      <p style="font-size:14px;color:var(--muted)">Draw on the logo to show the AI exactly what to keep and what to change</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="PHASE=2;render()">← All 10 concepts</button>
+      ${SHORTLIST.length > 1 ? `<select class="btn" id="logoSwitch" onchange="switchLogo(this.value)">${SHORTLIST.map(idx => `<option value="${idx}"${idx === ACTIVE ? " selected" : ""}>${STYLES[idx].n}</option>`).join("")}</select>` : ""}
+    </div>
+  </div>
+
+  <div class="annot-layout">
+
+    <!-- LEFT: canvas area -->
+    <div>
+      <div class="toolbar">
+        <button class="tbtn approve${ANNO_MODE === "approve" ? " on" : ""}" onclick="setMode('approve')">
+          <svg width="13" height="13" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          I like this <span style="font-size:11px;opacity:.7">(draw green)</span>
+        </button>
+        <button class="tbtn change${ANNO_MODE === "change" ? " on" : ""}" onclick="setMode('change')">
+          <svg width="13" height="13" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          Change this <span style="font-size:11px;opacity:.7">(draw red)</span>
+        </button>
+        ${ANNOTS.length > 0 ? `<button class="btn btn-sm" onclick="undoA()" style="margin-left:auto">↩ Undo</button><button class="btn btn-sm" onclick="clearA()">Clear all</button>` : ""}
+      </div>
+
+      <div class="annot-wrap" id="aw">
+        <img id="logoImg" src="${svgSrc}" alt="Logo being annotated"/>
+        <canvas id="annotCanvas"></canvas>
+      </div>
+
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">
+        <strong>How to annotate:</strong> Select a mode above then click and drag over any part of the logo. Add a text note to give the AI specific direction.
+      </p>
+
+      ${ITERS.length > 0 ? `<div class="ihistory">
+        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">
+          Refinement history (${ITERS.length} iteration${ITERS.length === 1 ? "" : "s"})
+        </div>
+        ${ITERS.map((it, i) => `<div class="irow">
+          <div class="ithumb">${it.svg || ""}</div>
+          <div class="imeta">
+            <strong>Version ${i + 1}</strong>
+            ${it.annots.length} annotation${it.annots.length === 1 ? "" : "s"} — ${it.annots.filter(a => a.t === "approve").length} keep, ${it.annots.filter(a => a.t === "change").length} change
+          </div>
+        </div>`).join("")}
+      </div>` : ""}
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <div>
+      <!-- Current version preview -->
+      <div class="card" style="padding:1rem;margin-bottom:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">
+          Current version${ITERS.length > 0 ? ` — ${ITERS.length} refinement${ITERS.length === 1 ? "" : "s"} done` : " — original"}
+        </div>
+        <div class="prev-mini">${CURRENT_SVG || ""}</div>
+      </div>
+
+      <!-- Annotations list -->
+      <div class="card" style="padding:1rem;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center">
+          <span>Your annotations</span>
+          <span style="font-size:12px;font-weight:400;color:var(--muted)">${ANNOTS.length} drawn</span>
+        </div>
+
+        ${ANNOTS.length === 0
+          ? `<div style="text-align:center;padding:1.5rem;color:var(--muted)">
+              <div style="font-size:28px;margin-bottom:6px">✏️</div>
+              <div style="font-size:13px">Draw on the logo to add annotations</div>
+             </div>`
+          : ANNOTS.map((a, i) => `<div class="aitem ${a.t}">
+              <div class="adot ${a.t}"></div>
+              <div style="flex:1">
+                <div class="aty ${a.t}">${a.t === "approve" ? "✓ Keep — area" : "✗ Change — area"} ${i + 1}</div>
+                <input type="text" class="anote"
+                  placeholder="${a.t === "approve" ? "What do you like about this?" : "What should be different here?"}"
+                  value="${esc(a.note)}"
+                  oninput="updNote(${a.id}, this.value)"/>
+              </div>
+              <button class="adel" onclick="delA(${a.id})">×</button>
+            </div>`).join("")
+        }
+
+        ${ANNOTS.length > 0 ? `<div style="font-size:12px;padding:8px;background:var(--bg);border-radius:6px;margin-top:8px;display:flex;gap:14px">
+          <span style="color:var(--green);font-weight:600">✓ ${app} keep</span>
+          <span style="color:var(--red);font-weight:600">✗ ${chg} change</span>
+        </div>` : ""}
+      </div>
+
+      <!-- Error / refining state -->
+      ${ERR ? `<div class="alert alert-err">${esc(ERR)}</div>` : ""}
+
+      ${REFINING
+        ? `<div style="text-align:center;padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:10px">
+            <div class="spin" style="margin:0 auto 10px"></div>
+            <div style="font-size:14px;font-weight:600;margin-bottom:4px">AI is refining your logo...</div>
+            <div style="font-size:12px;color:var(--muted)">Reading every annotation and improving the design</div>
+          </div>`
+        : `<button class="btn btn-p btn-w" onclick="refine()" ${ANNOTS.length === 0 ? "disabled" : ""} style="padding:13px;font-size:15px;font-weight:700;margin-bottom:8px">
+            ${ITERS.length === 0 ? "Submit feedback → AI refines logo" : "Submit new feedback → refine again"}
+          </button>`
+      }
+
+      ${ANNOTS.length === 0 && !REFINING
+        ? `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;border:1px dashed var(--border);border-radius:var(--rs);margin-bottom:8px">
+            Add at least one annotation to submit feedback to the AI
+           </div>`
+        : ""
+      }
+
+      <button class="btn btn-w" onclick="proceed()" style="padding:11px">
+        ${ITERS.length > 0 ? "✓ Happy with this — proceed to approve formats →" : "Skip refinement — use this logo as-is →"}
+      </button>
+
+      ${ITERS.length > 0 ? `<div class="alert alert-green" style="margin-top:10px;text-align:center">
+        ${ITERS.length} refinement${ITERS.length === 1 ? "" : "s"} completed · keep iterating or proceed when you're happy
+      </div>` : ""}
+    </div>
+  </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   ANNOTATION CANVAS ENGINE
+═══════════════════════════════════════════ */
+function initAC() {
+  const img = $("logoImg");
+  if (!img) return;
+  const rect = img.getBoundingClientRect();
+  AW = rect.width || 400;
+  AH = rect.height || 200;
+  const aw = $("aw");
+  if (!aw) return;
+  aw.style.width = AW + "px";
+  aw.style.height = AH + "px";
+  img.style.width = AW + "px";
+  img.style.height = AH + "px";
+  AC = $("annotCanvas");
+  if (!AC) return;
+  AC.width = AW; AC.height = AH;
+  AC.style.width = AW + "px"; AC.style.height = AH + "px";
+  drawAC();
+  // Bind canvas events
+  AC.onmousedown = aDown;
+  AC.ontouchstart = e => { e.preventDefault(); aDown(e); };
+  document.onmousemove = aMove;
+  document.onmouseup = aUp;
+  document.ontouchmove = e => { if (DRAWING) { e.preventDefault(); aMove(e); } };
+  document.ontouchend = aUp;
+}
+
+function canXY(e) {
+  const r = AC.getBoundingClientRect();
+  const t = e.touches && e.touches[0];
+  return { x: (t ? t.clientX : e.clientX) - r.left, y: (t ? t.clientY : e.clientY) - r.top };
+}
+
+function aDown(e) { e.preventDefault(); const { x, y } = canXY(e); DRAWING = { sx: x, sy: y, cx: x, cy: y }; }
+function aMove(e) { if (!DRAWING) return; const { x, y } = canXY(e); DRAWING.cx = x; DRAWING.cy = y; drawAC(); }
+function aUp(e) {
+  if (!DRAWING) return;
+  const { sx, sy, cx, cy } = DRAWING;
+  const x = Math.min(sx, cx), y = Math.min(sy, cy);
+  const w = Math.abs(cx - sx), h = Math.abs(cy - sy);
+  if (w > 8 && h > 8) {
+    ANNOTS.push({
+      id: ++AID, t: ANNO_MODE, note: "",
+      rect: { x, y, w, h },
+      pct: { x: x / AW, y: y / AH, w: w / AW, h: h / AH }
+    });
+    render();
+    setTimeout(initAC, 50);
+  }
+  DRAWING = null;
+}
+
+function drawAC() {
+  if (!AC) return;
+  const ctx = AC.getContext("2d");
+  ctx.clearRect(0, 0, AW, AH);
+
+  ANNOTS.forEach((a, i) => {
+    const { x, y, w, h } = a.rect;
+    const isA = a.t === "approve";
+    // Fill
+    ctx.fillStyle = isA ? "rgba(34,197,94,.18)" : "rgba(248,113,113,.18)";
+    ctx.strokeStyle = isA ? "#22c55e" : "#f87171";
+    ctx.lineWidth = 2; ctx.setLineDash([]);
+    ctx.fillRect(x, y, w, h); ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    // Label badge
+    const lbl = isA ? "✓ Keep" : "✗ Change";
+    ctx.font = "bold 11px -apple-system, sans-serif";
+    const tw = ctx.measureText(lbl).width + 14;
+    const bx = x, by = Math.max(0, y - 22);
+    ctx.fillStyle = isA ? "#22c55e" : "#f87171";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(bx, by, tw, 20, 4); else ctx.rect(bx, by, tw, 20);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(lbl, bx + 7, by + 14);
+    // Number circle
+    ctx.fillStyle = isA ? "rgba(34,197,94,.9)" : "rgba(248,113,113,.9)";
+    ctx.beginPath(); ctx.arc(x + w - 9, y + 9, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold ${i > 8 ? "9" : "10"}px sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(i + 1, x + w - 9, y + 9);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  });
+
+  // Live drawing preview
+  if (DRAWING) {
+    const { sx, sy, cx, cy } = DRAWING;
+    const x = Math.min(sx, cx), y = Math.min(sy, cy);
+    const w = Math.abs(cx - sx), h = Math.abs(cy - sy);
+    const isA = ANNO_MODE === "approve";
+    ctx.fillStyle = isA ? "rgba(34,197,94,.1)" : "rgba(248,113,113,.1)";
+    ctx.strokeStyle = isA ? "#22c55e" : "#f87171";
+    ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   ANNOTATION HELPERS
+═══════════════════════════════════════════ */
+function setMode(m) { ANNO_MODE = m; render(); setTimeout(initAC, 60); }
+function undoA() { ANNOTS.pop(); render(); setTimeout(initAC, 60); }
+function clearA() { ANNOTS = []; render(); setTimeout(initAC, 60); }
+function delA(id) { ANNOTS = ANNOTS.filter(a => a.id !== id); render(); setTimeout(initAC, 60); }
+function updNote(id, v) { const a = ANNOTS.find(a => a.id === id); if (a) a.note = v; }
+function switchLogo(idx) { ACTIVE = parseInt(idx); CURRENT_SVG = LOGOS[ACTIVE]; ANNOTS = []; ITERS = []; render(); }
+
+/* ═══════════════════════════════════════════
+   EVENT BINDING
+═══════════════════════════════════════════ */
+function bind() {
+  const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
+
+  on("bn", "input", e => { BRIEF.name = e.target.value; if ($("genBtn")) $("genBtn").disabled = !e.target.value.trim(); });
+  on("bt", "input", e => BRIEF.tag = e.target.value);
+  on("bi", "input", e => BRIEF.ind = e.target.value);
+  on("bd", "input", e => BRIEF.desc = e.target.value);
+  on("bpc", "input", e => { BRIEF.pc = e.target.value; if ($("pchex")) $("pchex").textContent = e.target.value; });
+  on("bsc", "input", e => { BRIEF.sc = e.target.value; if ($("schex")) $("schex").textContent = e.target.value; });
+  on("genBtn", "click", generate);
+}
+
+render();
+</script>
+</body>
+</html>
